@@ -4,6 +4,24 @@ import { Download, Copy, Check, ShieldCheck, Clock } from 'lucide-react'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
+import { useLanguage } from '../../context/LanguageContext'
+
+/**
+ * Fel i SRT-texten. Bär med sig vad som är fel, så att verktyget kan förklara
+ * det på besökarens språk.
+ */
+class SrtFel extends Error {
+  readonly typ: 'timestamp' | 'timing'
+  readonly varde: string
+
+  constructor(typ: 'timestamp' | 'timing', varde: string) {
+    super(typ)
+    this.name = 'SrtFel'
+    this.typ = typ
+    this.varde = varde
+  }
+}
 
 interface Cue {
   id: string
@@ -16,7 +34,7 @@ interface Cue {
 // "HH:MM:SS,mmm" -> seconds
 function parseTimestamp(ts: string): number {
   const m = ts.trim().match(/^(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})$/)
-  if (!m) throw new Error(`Ogiltig tidsstämpel: "${ts}"`)
+  if (!m) throw new SrtFel('timestamp', ts.trim())
   const [, hh, mm, ss, ms] = m
   return (
     Number(hh) * 3600 +
@@ -59,12 +77,12 @@ function parseSrt(raw: string): Cue[] {
 
     const timingLine = lines[cursor]
     if (!timingLine || !timingLine.includes('-->')) {
-      throw new Error(`Kunde inte hitta tidslinje i block ${i + 1}.`)
+      throw new SrtFel('timing', String(i + 1))
     }
 
     const [startRaw, endRaw] = timingLine.split('-->')
     if (startRaw === undefined || endRaw === undefined) {
-      throw new Error(`Felaktig tidslinje i block ${i + 1}: "${timingLine}"`)
+      throw new SrtFel('timing', String(i + 1))
     }
 
     const start = parseTimestamp(startRaw)
@@ -93,27 +111,36 @@ function serializeSrt(cues: Cue[]): string {
 }
 
 export default function SrtEditor() {
+  const { t } = useLanguage()
+  const se = t.srtEditor
 
   const [cues, setCues] = useState<Cue[]>([])
   const [rawInput, setRawInput] = useState('')
   const [error, setError] = useState('')
-  const [fileName, setFileName] = useState('undertext.srt')
+  const [fileName, setFileName] = useState('')
   const [shiftSeconds, setShiftSeconds] = useState(0)
   const [copied, setCopied] = useState(false)
 
   const output = useMemo(() => serializeSrt(cues), [cues])
 
+  const srtFelText = (fel: unknown): string => {
+    if (!(fel instanceof SrtFel)) return t.common.fileReadError
+    return fel.typ === 'timestamp'
+      ? se.errorTimestamp.replace('{text}', () => fel.varde)
+      : se.errorTiming.replace('{nr}', fel.varde)
+  }
+
   const loadFromText = (raw: string) => {
     try {
       const parsed = parseSrt(raw)
       if (parsed.length === 0) {
-        setError('Ingen undertext hittades. Kontrollera att texten är i SRT-format.')
+        setError(se.errorEmpty)
         return
       }
       setCues(parsed)
       setError('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Kunde inte tolka SRT-filen.')
+      setError(srtFelText(e))
     }
   }
 
@@ -125,7 +152,7 @@ export default function SrtEditor() {
       setRawInput(raw)
       loadFromText(raw)
     }
-    reader.onerror = () => setError('Kunde inte läsa filen.')
+    reader.onerror = () => setError(t.common.fileReadError)
     reader.readAsText(file)
   }
 
@@ -139,7 +166,7 @@ export default function SrtEditor() {
       setCues((prev) => prev.map((c) => (c.id === id ? { ...c, [field]: sec } : c)))
       setError('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Ogiltig tidsstämpel.')
+      setError(srtFelText(e))
     }
   }
 
@@ -160,13 +187,13 @@ export default function SrtEditor() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      setError('Kunde inte kopiera till urklipp.')
+      setError(se.errorCopy)
     }
   }
 
   const downloadSrt = () => {
     const blob = new Blob([output], { type: 'text/plain;charset=utf-8' })
-    downloadBlob(blob, fileName)
+    downloadBlob(blob, fileName || `${se.defaultName}.srt`)
   }
 
   const tsInputClass =
@@ -181,7 +208,7 @@ export default function SrtEditor() {
       {/* Privacy note */}
       <div className="flex items-start gap-2 rounded-lg border border-green-200 dark:border-green-900 hc:border-white bg-green-50 dark:bg-green-950/30 hc:bg-black p-3 text-sm text-green-800 dark:text-green-300 hc:text-white">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>Allt sker lokalt i din webbläsare. Filen laddas aldrig upp någonstans.</span>
+        <span>{t.common.filePrivacy}</span>
       </div>
 
       <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-700 hc:bg-black p-4 space-y-4">
@@ -189,11 +216,12 @@ export default function SrtEditor() {
 
         {/* Or paste */}
         <div>
-          <label className="mb-1 block text-xs text-gray-600 dark:text-gray-300">Eller klistra in SRT-text</label>
+          <label htmlFor="srt-text" className="mb-1 block text-xs text-gray-600 dark:text-gray-300">{se.pasteLabel}</label>
           <textarea
+            id="srt-text"
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
-            placeholder={'1\n00:00:01,000 --> 00:00:04,000\nHej och välkommen!'}
+            placeholder={`1\n00:00:01,000 --> 00:00:04,000\n${se.example}`}
             rows={4}
             className="w-full rounded-lg border border-gray-300 dark:border-gray-600 hc:border-white bg-white dark:bg-gray-800 hc:bg-gray-900 px-3 py-2 text-sm font-mono text-gray-900 dark:text-gray-100 hc:text-white"
           />
@@ -202,13 +230,11 @@ export default function SrtEditor() {
             disabled={!rawInput.trim()}
             className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Tolka text
+            {se.parse}
           </button>
         </div>
 
-        {error && (
-          <p className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{error}</p>
-        )}
+        <ErrorNotice message={error} />
       </div>
 
       {cues.length > 0 && (
@@ -217,11 +243,12 @@ export default function SrtEditor() {
           <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-700 hc:bg-black p-4">
             <div className="flex flex-wrap items-end gap-3">
               <div>
-                <label className="mb-1 flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+                <label htmlFor="srt-forskjut" className="mb-1 flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
                   <Clock className="h-3.5 w-3.5" />
-                  Förskjut alla tider (sekunder, kan vara negativt)
+                  {se.shift}
                 </label>
                 <input
+                  id="srt-forskjut"
                   type="number"
                   step={0.1}
                   value={shiftSeconds}
@@ -233,7 +260,7 @@ export default function SrtEditor() {
                 onClick={applyShift}
                 className="rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
               >
-                Tillämpa
+                {se.apply}
               </button>
             </div>
           </div>
@@ -242,7 +269,7 @@ export default function SrtEditor() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 hc:text-white">
-                {cues.length} textblock
+                {se.blocks.replace('{antal}', String(cues.length))}
               </h2>
             </div>
             {cues.map((cue, i) => (
@@ -254,6 +281,7 @@ export default function SrtEditor() {
                   <span className="w-6 shrink-0 text-xs font-mono text-gray-600 dark:text-gray-300">#{i + 1}</span>
                   <input
                     type="text"
+                    aria-label={se.startTime.replace('{nr}', String(i + 1))}
                     value={formatTimestamp(cue.start)}
                     onChange={(e) => updateCueTime(cue.id, 'start', e.target.value)}
                     className={tsInputClass}
@@ -261,12 +289,14 @@ export default function SrtEditor() {
                   <span className="text-gray-600 dark:text-gray-300">→</span>
                   <input
                     type="text"
+                    aria-label={se.endTime.replace('{nr}', String(i + 1))}
                     value={formatTimestamp(cue.end)}
                     onChange={(e) => updateCueTime(cue.id, 'end', e.target.value)}
                     className={tsInputClass}
                   />
                 </div>
                 <textarea
+                  aria-label={se.blockText.replace('{nr}', String(i + 1))}
                   value={cue.text}
                   onChange={(e) => updateCueText(cue.id, e.target.value)}
                   rows={2}
@@ -283,14 +313,14 @@ export default function SrtEditor() {
               className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 dark:border-gray-600 hc:border-white bg-white dark:bg-gray-800 hc:bg-black px-4 py-2.5 font-medium text-gray-800 dark:text-gray-200 hc:text-white transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
             >
               {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
-              {copied ? 'Kopierat!' : 'Kopiera SRT'}
+              {copied ? se.copied : se.copy}
             </button>
             <button
               onClick={downloadSrt}
               className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 py-2.5 font-medium text-white transition-colors hover:bg-blue-700"
             >
               <Download className="h-4 w-4" />
-              Ladda ner .srt
+              {se.download}
             </button>
           </div>
         </>

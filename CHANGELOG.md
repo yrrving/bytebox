@@ -5,6 +5,31 @@ protokollet och innehåller varje version sedan den första. Journalen inne i
 ByteBox visar 1.0.0 och framåt, eftersom besökaren oftast vill veta vad som
 hänt den senaste tiden.
 
+## 1.8.0 (2026-12-22). Lugnare startsida och skärfiler i rätt storlek
+
+### Ändrat
+
+- **Skärfil till laser är ombyggt.** Du lägger in bilden som ska graveras, ritar där lasern ska skära och skriver hur bred biten ska bli. Former som överlappar blir en linje, så att lasern inte skär igenom skarven. En form inuti en annan blir ett hål, och "Skär bort" tar en bit av kanten. Du ser direkt vad som graveras, måtten i millimeter och hur många lösa bitar det blir. Formerna räknas ihop med biblioteket `clipper2-ts`, som körs i webbläsaren som allt annat.
+- **Skärfil till laser går att använda med tangentbord**, utom frihand. Valet "Inkludera bakgrund" är borta, det lade bara till tom yta runt biten.
+
+- **Startsidan är nästan hälften så lång.** Verktygen står i en tät lista med mindre bilder, och kategorin står bredvid på bred skärm. Rubrikerna är mindre.
+- **Ett sökfält och en rad i stället för fyra filter.** Raden börjar med "Jag har" och fortsätter med till exempel "en bild". Valet av enhet är borta. Behöver ett verktyg större skärm än den du har står det vid verktyget, annars står det ingenting.
+- **Du kan släppa en fil var som helst på startsidan** för att se vilka verktyg den passar till. Filen öppnas inte. Knappen för att välja en fil där är borta, "Jag har" gör samma sak.
+- **Sidhuvudet har bara språk och utseende.** Under huven och Journal ligger längst ner, och i menyn på mobil.
+- **Verktygssidorna har mindre rubrik och tunnare ram** runt arbetsbänken, så att verktyget kommer högre upp.
+- **Uppdaterade beroenden.** Två sårbarheter i utvecklingsverktygen är borta. Sidan själv hade inga.
+
+### Fixat
+
+- **Skärfiler fick olika storlek på olika skärmar.** Måttet räknades ut från ritytans bredd på skärmen. Nu kommer det bara från bredden du skriver in.
+- **Frihandslinjer i skärfiler slöts inte**, så biten kunde sitta fast. Nu går linjen alltid ihop, och små ryck på handen jämnas ut.
+- **Rensa dolt i bilder sa att en bild var ren fast den inte gick att läsa av.** Det gällde bland annat WebP. Nu säger verktyget att det inte vet, och att bilden går att rensa ändå.
+- **Rensa dolt i bilder larmade om rena PNG-bilder.** Bildens mått och färgläge räknades som dold information.
+- **Fyra verktyg teg när en bild inte gick att öppna:** Krymp en bild, Rensa dolt i bilder, Bild till vektor och Skärfil till laser. Nu säger de till, och de har samma storleksgräns som de andra bildverktygen.
+- **Nio verktyg hade text som bara fanns på svenska:** Bild till vektor, Undertexter, QR-kod med flera koder, Klipp ljud, Byt format, Video till GIF, Broderimönster, PadGrid och TrainCells. Nu följer de språket du valt, även felmeddelanden och namn på nedladdade filer. Ett nytt test stoppar bygget om text skrivs direkt i koden igen.
+- **"Mer svart" och "Mer vitt" i Bild till vektor stod på fel sida** om reglaget.
+- **Reglage, fält och zoomknappar i de verktygen har fått namn** som en skärmläsare kan läsa upp. Språk- och utseendevalen i sidhuvudet läses upp på rätt språk.
+
 ## 1.7.1 (2026-11-24). Signeringen talar alla sex språk
 
 ### Fixat

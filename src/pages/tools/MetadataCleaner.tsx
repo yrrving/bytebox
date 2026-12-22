@@ -4,6 +4,9 @@ import { useLanguage } from '../../context/LanguageContext'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
+import { loadImageFromFile } from '../../utils/image'
+import { filfelText } from '../../utils/filstorlek'
 import { useObjectUrls } from '../../hooks/useObjectUrls'
 
 interface MetaSummary {
@@ -11,6 +14,8 @@ interface MetaSummary {
   date: string | null
   camera: string | null
   tagCount: number
+  /** Filen gick att visa men inte att läsa av. Då vet vi inte om något är dolt. */
+  unread: boolean
 }
 
 export default function MetadataCleaner() {
@@ -24,9 +29,16 @@ export default function MetadataCleaner() {
   const [meta, setMeta] = useState<MetaSummary | null>(null)
   const [reading, setReading] = useState(false)
   const [cleanedUrl, setCleanedUrl] = useState('')
+  const [imageError, setImageError] = useState('')
 
   const handleFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) return
+    setImageError('')
+    try {
+      await loadImageFromFile(file)
+    } catch (fel) {
+      setImageError(filfelText(fel, t.common))
+      return
+    }
     setReading(true)
     setMeta(null)
     setCleanedUrl('')
@@ -35,8 +47,11 @@ export default function MetadataCleaner() {
     setImgUrl(createUrl(file))
     try {
       const exifr = (await import('exifr')).default
+      // ihdr är bildens mått och färgläge i en PNG, inget dolt. Utan den raden
+      // påstås varje ren PNG innehålla dold information.
+      // Ett fel här får inte sväljas: "gick inte att läsa" är inte "ren".
+      const parsed = await exifr.parse(file, { ihdr: false })
       const gps = await exifr.gps(file).catch(() => null)
-      const parsed = await exifr.parse(file).catch(() => null)
       const camera = parsed?.Make || parsed?.Model
         ? [parsed?.Make, parsed?.Model].filter(Boolean).join(' ')
         : null
@@ -48,9 +63,10 @@ export default function MetadataCleaner() {
         date,
         camera,
         tagCount: parsed ? Object.keys(parsed).length : 0,
+        unread: false,
       })
     } catch {
-      setMeta({ gps: null, date: null, camera: null, tagCount: 0 })
+      setMeta({ gps: null, date: null, camera: null, tagCount: 0, unread: true })
     } finally {
       setReading(false)
     }
@@ -106,6 +122,8 @@ export default function MetadataCleaner() {
           preview={imgUrl && <img src={imgUrl} className="pointer-events-none max-h-40 rounded-lg object-contain" alt="" />}
         />
 
+        <ErrorNotice message={imageError} />
+
         {reading && (
           <div className="flex items-center justify-center gap-2 py-4 text-gray-600 dark:text-gray-300">
             <Loader2 className="h-5 w-5 animate-spin" /> {m?.reading ?? 'Läser metadata…'}
@@ -140,7 +158,9 @@ export default function MetadataCleaner() {
               </div>
             ) : (
               <p className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 text-sm text-gray-600 dark:text-gray-300">
-                {m?.none ?? 'Ingen metadata hittades i den här bilden, den är redan ren.'}
+                {meta.unread
+                  ? (m?.unreadable ?? 'Det går inte att se vad som är dolt i den här sortens fil. Rensa den ändå, så försvinner allt.')
+                  : m?.none ?? 'Ingen metadata hittades i den här bilden, den är redan ren.'}
               </p>
             )}
 

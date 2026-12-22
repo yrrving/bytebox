@@ -65,12 +65,12 @@ export default function Workbench({ kind, accept, multiple = false, formats, onF
       onClick={(e) => {
         if (e.target === e.currentTarget) open()
       }}
-      className={`workbench flex flex-col items-center justify-center gap-3 rounded-xl border-2 px-6 text-center transition-colors ${
+      className={`workbench flex flex-col items-center justify-center gap-3 rounded-xl border px-6 text-center transition-colors ${
         large ? 'py-16' : 'py-10'
       } ${busy ? '' : 'cursor-pointer'} ${
         dragging
           ? 'border-blue-600 dark:border-blue-300 hc:border-yellow-400'
-          : 'border-gray-900 dark:border-gray-100 hc:border-white'
+          : 'border-gray-400 dark:border-gray-600 hc:border-white'
       } bg-white dark:bg-gray-950 hc:bg-black`}
     >
       {busy ? (

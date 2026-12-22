@@ -10,9 +10,16 @@ export interface Translation {
   toolsHeading: string
   tagline?: string
   newBadge?: string
-  common?: {
+  common: {
     imageLoadError: string
-        fileTooLarge: string
+    fileTooLarge: string
+    language: string
+    theme: string
+    fileReadError: string
+    filePrivacy: string
+    start: string
+    end: string
+    original: string
   }
   /** Arbetsbänken i verktygen, se components/Workbench.tsx. */
   workbench?: {
@@ -45,17 +52,15 @@ export interface Translation {
   home?: {
     heading: string
     lead: string
-    chooseFile: string
-    dragHint: string
     privacy: string
     orPick: string
+    needsTablet: string
+    needsComputer: string
     youHave: string
     unknownFile: string
     changeFile: string
     clear: string
     matchCount: string
-    worksOn: string
-    allDevices: string
     kinds: {
       bild: string
       heic: string
@@ -228,6 +233,7 @@ export interface Translation {
     camera: string
     tags: string
     none: string
+    unreadable: string
     clean: string
     cleaned: string
     download: string
@@ -260,8 +266,16 @@ export interface Translation {
     codeBody: string
     codeLink: string
   }
-  embroideryViewer?: {
+  embroideryViewer: {
     formats: string
+    stitches: string
+    dimensions: string
+    colorChanges: string
+    threadColors: string
+    zoomIn: string
+    zoomOut: string
+    zoomReset: string
+    errorFile: string
   }
   imageCropper?: {
     formats: {
@@ -278,16 +292,29 @@ export interface Translation {
     newImage: string
     download: string
   }
-  cutFileGenerator?: {
+  cutFileGenerator: {
+    help: string
+    shapes: string
     rect: string
     circle: string
     freehand: string
+    move: string
+    shapeDoes: string
+    add: string
+    cutAway: string
     undo: string
     clearAll: string
-    strokeWidth: string
+    changeImage: string
+    canvas: string
+    shapeSize: string
+    width: string
+    widthError: string
+    pieces: string
+    engraving: string
+    less: string
+    more: string
     exportSvg: string
-    includeBackground: string
-    move: string
+    keyboard: string
   }
   pdfTools?: {
     tabMerge: string
@@ -346,6 +373,102 @@ export interface Translation {
     processing: string
     download: string
   }
+  pngToSvg: {
+    mode: string
+    blackWhite: string
+    color: string
+    threshold: string
+    moreBlack: string
+    moreWhite: string
+    colorCount: string
+    resolution: string
+    smallerFile: string
+    moreDetail: string
+    convert: string
+    converting: string
+    download: string
+  }
+  srtEditor: {
+    pasteLabel: string
+    example: string
+    parse: string
+    shift: string
+    apply: string
+    blocks: string
+    startTime: string
+    endTime: string
+    blockText: string
+    copy: string
+    copied: string
+    download: string
+    defaultName: string
+    errorEmpty: string
+    errorTimestamp: string
+    errorTiming: string
+    errorCopy: string
+  }
+  batchQr: {
+    listLabel: string
+    upload: string
+    example: string
+    tip: string
+    showLabels: string
+    generate: string
+    generating: string
+    created: string
+    downloadAll: string
+    errorEmpty: string
+    errorTooMany: string
+    errorFailed: string
+  }
+  audioTrimmer: {
+    decoding: string
+    selected: string
+    play: string
+    stop: string
+    download: string
+    defaultName: string
+    fileSuffix: string
+    errorDecode: string
+  }
+  mediaConverter: {
+    formatWav: string
+    formatWebmAudio: string
+    formatWebmVideo: string
+    formatExtract: string
+    file: string
+    format: string
+    unknown: string
+    size: string
+    length: string
+    convertTo: string
+    convert: string
+    converting: string
+    decoding: string
+    loadingVideo: string
+    done: string
+    download: string
+    errorFailed: string
+  }
+  videoToGif: {
+    fps: string
+    width: string
+    frames: string
+    tooMany: string
+    create: string
+    creating: string
+    changeVideo: string
+    download: string
+    errorType: string
+    errorFailed: string
+  }
+  embeddedApp: {
+    fullscreen: string
+    exitFullscreen: string
+    openNewTab: string
+    focusMode: string
+    focusModeHint: string
+  }
   tools: Record<string, ToolTranslation>
 }
 
@@ -357,6 +480,13 @@ export const translations: Record<string, Translation> = {
     common: {
       imageLoadError: 'Kunde inte läsa bildfilen. Den kan vara skadad eller i ett format webbläsaren inte stöder.',
       fileTooLarge: 'Filen är för stor ({storlek}). ByteBox arbetar i webbläsarens minne, så gränsen här är {max}. Prova en mindre fil.',
+      language: 'Språk',
+      theme: 'Utseende',
+      fileReadError: 'Kunde inte läsa filen.',
+      filePrivacy: 'Allt sker lokalt i din webbläsare. Filen laddas aldrig upp någonstans.',
+      start: 'Start',
+      end: 'Slut',
+      original: 'Original',
     },
     workbench: {
       choose: {
@@ -386,18 +516,16 @@ export const translations: Record<string, Translation> = {
     loading: 'Laddar…',
     home: {
       heading: 'Vad vill du göra?',
-      lead: 'Här är alla verktyg. Vart och ett gör en sak.',
-      chooseFile: 'Har du redan en fil? Släpp den här',
-      dragHint: 'så väljer ByteBox rätt sort åt dig',
+      lead: 'Gratis verktyg. Det du gör stannar på din egen enhet.',
       privacy: 'Filen öppnas inte och skickas ingenstans. ByteBox tittar bara på vilken sorts fil det är.',
-      orPick: 'Visa bara det som funkar med:',
+      orPick: 'Jag har',
+      needsTablet: 'Behöver surfplatta eller dator',
+      needsComputer: 'Behöver dator',
       youHave: 'Du har',
       unknownFile: 'ByteBox känner inte igen den här filen. Välj vad den är här ovanför, eller sök efter ett verktyg.',
       changeFile: 'Byt fil',
       clear: 'Visa alla verktyg',
       matchCount: '{n} verktyg passar',
-      worksOn: 'Funkar på',
-      allDevices: 'Alla enheter',
       kinds: {
         bild: 'En bild',
         heic: 'En HEIC-bild från iPhone',
@@ -570,6 +698,7 @@ export const translations: Record<string, Translation> = {
       camera: 'Kamera',
       tags: 'metadatafält totalt',
       none: 'Ingen metadata hittades i den här bilden. Den är redan ren.',
+      unreadable: 'Det går inte att se vad som är dolt i den här sortens fil. Rensa den ändå, så försvinner allt.',
       clean: 'Rensa metadata',
       cleaned: 'Metadata borttagen. Ladda ner den rena bilden.',
       download: 'Ladda ner ren bild',
@@ -604,6 +733,14 @@ export const translations: Record<string, Translation> = {
     },
     embroideryViewer: {
       formats: 'PES (Brother, Babylock, Bernina) · DST (Tajima och de flesta industrimaskiner) · JEF (Janome, Elna)',
+      stitches: 'Stygn',
+      dimensions: 'Mått',
+      colorChanges: 'Färgbyten',
+      threadColors: 'Trådfärger',
+      zoomIn: 'Zooma in',
+      zoomOut: 'Zooma ut',
+      zoomReset: 'Återställ zoomen',
+      errorFile: 'Kunde inte läsa filen. Kontrollera att det är en PES-, DST- eller JEF-fil.',
     },
     imageCropper: {
       formats: {
@@ -621,15 +758,28 @@ export const translations: Record<string, Translation> = {
       download: 'Ladda ner',
     },
     cutFileGenerator: {
+      help: 'Det svarta graveras. Rita där lasern ska skära. Former som överlappar blir en, och en form inuti en annan blir ett hål.',
+      shapes: 'Form',
       rect: 'Rektangel',
       circle: 'Cirkel',
       freehand: 'Frihand',
+      move: 'Flytta',
+      shapeDoes: 'Vad formen gör',
+      add: 'Lägg till',
+      cutAway: 'Skär bort',
       undo: 'Ångra',
       clearAll: 'Rensa alla',
-      strokeWidth: 'Linjebredd',
-      exportSvg: 'Exportera SVG',
-      includeBackground: 'Inkludera bakgrund',
-      move: 'Flytta',
+      changeImage: 'Byt bild',
+      canvas: 'Rityta',
+      shapeSize: 'Formen',
+      width: 'Hur bred ska biten bli? (mm)',
+      widthError: 'Skriv ett mått mellan {min} och {max} mm.',
+      pieces: 'Lösa bitar',
+      engraving: 'Hur mycket ska graveras?',
+      less: 'Mindre',
+      more: 'Mer',
+      exportSvg: 'Ladda ner skärfilen (SVG)',
+      keyboard: 'Med tangentbord: ställ dig på ritytan. Enter lägger ut en rektangel eller cirkel, pilarna flyttar den, + och − ändrar storleken och Delete tar bort den.',
     },
     pdfTools: {
       tabMerge: 'Slå ihop',
@@ -688,6 +838,102 @@ export const translations: Record<string, Translation> = {
       processing: 'Bearbetar...',
       download: 'Ladda ner PNG',
     },
+    pngToSvg: {
+      mode: 'Läge',
+      blackWhite: 'Svartvitt',
+      color: 'Färg',
+      threshold: 'Tröskel',
+      moreBlack: 'Mer svart',
+      moreWhite: 'Mer vitt',
+      colorCount: 'Antal färger',
+      resolution: 'Upplösning',
+      smallerFile: 'Mindre fil',
+      moreDetail: 'Mer detalj',
+      convert: 'Konvertera till SVG',
+      converting: 'Konverterar…',
+      download: 'Ladda ner SVG',
+    },
+    srtEditor: {
+      pasteLabel: 'Eller klistra in SRT-text',
+      example: 'Hej och välkommen!',
+      parse: 'Tolka text',
+      shift: 'Förskjut alla tider (sekunder, kan vara negativt)',
+      apply: 'Tillämpa',
+      blocks: 'Textblock: {antal}',
+      startTime: 'Starttid, textblock {nr}',
+      endTime: 'Sluttid, textblock {nr}',
+      blockText: 'Text, textblock {nr}',
+      copy: 'Kopiera SRT',
+      copied: 'Kopierat!',
+      download: 'Ladda ner .srt',
+      defaultName: 'undertext',
+      errorEmpty: 'Ingen undertext hittades. Kontrollera att texten är i SRT-format.',
+      errorTimestamp: 'Ogiltig tidsstämpel: "{text}". Skriv den så här: 00:01:23,456.',
+      errorTiming: 'Kunde inte hitta någon tidsrad i textblock {nr}.',
+      errorCopy: 'Kunde inte kopiera till urklipp.',
+    },
+    batchQr: {
+      listLabel: 'Lista med en rad per QR-kod',
+      upload: 'Välj .txt eller .csv',
+      example: 'https://exempel.se/1\nhttps://exempel.se/2, Etikett 2\nText till en tredje QR-kod',
+      tip: 'Skriv ett kommatecken och en etikett efter innehållet, så får QR-koden en egen etikett och ett eget filnamn.',
+      showLabels: 'Visa etikett under varje QR-kod',
+      generate: 'Skapa QR-koder',
+      generating: 'Skapar…',
+      created: 'Skapade QR-koder: {antal}',
+      downloadAll: 'Ladda ner alla',
+      errorEmpty: 'Skriv minst en rad text. Varje rad blir en QR-kod.',
+      errorTooMany: 'Högst {max} QR-koder åt gången. Korta ner listan.',
+      errorFailed: 'QR-koderna kunde inte skapas. En rad kan vara för lång.',
+    },
+    audioTrimmer: {
+      decoding: 'Läser in ljudet…',
+      selected: 'Vald längd',
+      play: 'Spela markering',
+      stop: 'Stoppa',
+      download: 'Klipp och ladda ner (WAV)',
+      defaultName: 'ljud',
+      fileSuffix: 'klippt',
+      errorDecode: 'Kunde inte läsa ljudfilen. Den kan vara skadad eller i ett format webbläsaren inte stöder. MP3, WAV, M4A och OGG brukar fungera.',
+    },
+    mediaConverter: {
+      formatWav: 'WAV (okomprimerat ljud)',
+      formatWebmAudio: 'WebM (ljud, Opus)',
+      formatWebmVideo: 'WebM (video)',
+      formatExtract: 'Bara ljudet (WebM)',
+      file: 'Fil',
+      format: 'Format',
+      unknown: 'Okänt',
+      size: 'Storlek',
+      length: 'Längd',
+      convertTo: 'Konvertera till',
+      convert: 'Konvertera',
+      converting: 'Konverterar…',
+      decoding: 'Läser in ljudet…',
+      loadingVideo: 'Läser in videon…',
+      done: 'Klart',
+      download: 'Ladda ner {namn}',
+      errorFailed: 'Filen kunde inte konverteras. Den kan vara skadad eller i ett format webbläsaren inte stöder.',
+    },
+    videoToGif: {
+      fps: 'Bildrutor per sekund',
+      width: 'Bredd',
+      frames: 'Bildrutor',
+      tooMany: 'för många, högst {max}',
+      create: 'Skapa GIF',
+      creating: 'Skapar GIF…',
+      changeVideo: 'Byt video',
+      download: 'Ladda ner GIF',
+      errorType: 'Välj en videofil.',
+      errorFailed: 'Videon kunde inte bli en GIF. Den kan vara skadad eller i ett format webbläsaren inte stöder.',
+    },
+    embeddedApp: {
+      fullscreen: 'Helskärm',
+      exitFullscreen: 'Avsluta helskärm',
+      openNewTab: 'Öppna i ny flik',
+      focusMode: 'Fokusläge (för iPad och kiosk)',
+      focusModeHint: 'Lämnar ByteBox och visar bara TrainCells på en egen adress. Passar en iPad som är låst till en enda app.',
+    },
     tools: {
       'png-till-svg': { name: 'Bild till vektor', description: 'Gör en bild så att den kan förstoras hur mycket som helst utan att bli suddig.', hint: 'En vanlig bild är byggd av små rutor och blir grynig när du drar upp den. En vektor är byggd av linjer och håller sig skarp i vilken storlek som helst. Behövs om bilden ska skäras, graveras eller tryckas stort.' },
       'fargpalett': { name: 'Färgpalett', description: 'Plocka ihop färgerna du vill använda i ditt projekt och kopiera deras koder.', hint: 'Varje färg har en kod, till exempel #3b82f6. Koden är det du skriver in i andra program för att få exakt samma färg.' },
@@ -705,7 +951,7 @@ export const translations: Record<string, Translation> = {
       'ljudklipp': { name: 'Klipp ljud', description: 'Korta ner en inspelning eller plocka ut just den bit du vill ha.', hint: 'Välj var klippet ska börja och sluta. Du får ner det som en WAV-fil.' },
       'padgrid': { name: 'PadGrid', description: 'Bygg musik genom att klicka i ett rutnät. Starta loopar och lägg ljud ovanpå varandra.', hint: 'Varje ruta är en slinga som spelas om och om igen. Klickar du på en annan ruta i samma kolumn byter du slinga. Verktyget visar hur det fungerar första gången.' },
       'ascii-konst': { name: 'Bild av bokstäver', description: 'Gör om ett foto till en bild byggd av tecken och bokstäver.', hint: 'Det kallas ASCII-konst och är så datorer ritade bilder innan de kunde visa riktiga foton.' },
-      'skarfilsgenerator': { name: 'Skärfil till laser', description: 'Rita linjerna där maskinen ska skära, och ladda ner en fil den förstår.', hint: 'Lägg in en bild, rita skärlinjer runt den och exportera som SVG med rätt mått i millimeter.' },
+      'skarfilsgenerator': { name: 'Skärfil till laser', description: 'Rita linjerna där maskinen ska skära, och ladda ner en fil den förstår.', hint: 'Lägg in bilden som ska graveras och rita där lasern ska skära. Välj hur bred biten ska bli, så får filen rätt mått.' },
       'pdf-verktyg': { name: 'PDF-verktyg', description: 'Slå ihop flera PDF-filer, skriv under ett papper, eller fyll i en blankett.', hint: 'Tre vanliga uppgifter på ett ställe. Du ritar din namnteckning direkt på skärmen.' },
       'ocr': { name: 'Text ur en bild', description: 'Fota en sida eller ta en skärmbild. Verktyget läser texten så att du kan kopiera den.', hint: 'Fungerar bäst på tryckt text som är rak och i fokus. Handskrivet blir sällan rätt.' },
       'traincells': { name: 'TrainCells', description: 'Bygg ditt eget spel. Rita figurer, bygg banor och spela direkt.', hint: 'Du ritar allt själv, ruta för ruta. Spelet går att spara ner och dela med andra.' },
@@ -719,6 +965,13 @@ export const translations: Record<string, Translation> = {
     common: {
       imageLoadError: 'Could not read the image file. It may be damaged or in a format the browser does not support.',
       fileTooLarge: 'The file is too large ({storlek}). ByteBox works in the browser memory, so the limit here is {max}. Try a smaller file.',
+      language: 'Language',
+      theme: 'Theme',
+      fileReadError: 'Could not read the file.',
+      filePrivacy: 'Everything happens locally in your browser. The file is never uploaded anywhere.',
+      start: 'Start',
+      end: 'End',
+      original: 'Original',
     },
     workbench: {
       choose: {
@@ -748,18 +1001,16 @@ export const translations: Record<string, Translation> = {
     loading: 'Loading…',
     home: {
       heading: 'What do you want to do?',
-      lead: 'Here are all the tools. Each one does one thing.',
-      chooseFile: 'Already have a file? Drop it here',
-      dragHint: 'and ByteBox picks the right kind for you',
+      lead: 'Free tools. What you make stays on your own device.',
       privacy: 'The file is not opened and is not sent anywhere. ByteBox only looks at what kind of file it is.',
-      orPick: 'Only show what works with:',
+      orPick: 'I have',
+      needsTablet: 'Needs a tablet or computer',
+      needsComputer: 'Needs a computer',
       youHave: 'You have',
       unknownFile: 'ByteBox does not recognise this file. Pick what it is above, or search for a tool.',
       changeFile: 'Change file',
       clear: 'Show all tools',
       matchCount: '{n} tools fit',
-      worksOn: 'Works on',
-      allDevices: 'All devices',
       kinds: {
         bild: 'An image',
         heic: 'A HEIC photo from an iPhone',
@@ -932,6 +1183,7 @@ export const translations: Record<string, Translation> = {
       camera: 'Camera',
       tags: 'metadata fields total',
       none: 'No metadata found in this image. It\'s already clean.',
+      unreadable: 'ByteBox can’t see what is hidden in this kind of file. Clean it anyway and everything goes away.',
       clean: 'Remove metadata',
       cleaned: 'Metadata removed. Download the clean image.',
       download: 'Download clean image',
@@ -966,6 +1218,14 @@ export const translations: Record<string, Translation> = {
     },
     embroideryViewer: {
       formats: 'PES (Brother, Babylock, Bernina) · DST (Tajima and most industrial machines) · JEF (Janome, Elna)',
+      stitches: 'Stitches',
+      dimensions: 'Size',
+      colorChanges: 'Color changes',
+      threadColors: 'Thread colors',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      zoomReset: 'Reset zoom',
+      errorFile: 'Could not read the file. Check that it is a PES, DST or JEF file.',
     },
     imageCropper: {
       formats: {
@@ -983,15 +1243,28 @@ export const translations: Record<string, Translation> = {
       download: 'Download',
     },
     cutFileGenerator: {
+      help: 'The black parts are engraved. Draw where the laser should cut. Shapes that overlap become one, and a shape inside another becomes a hole.',
+      shapes: 'Shape',
       rect: 'Rectangle',
       circle: 'Circle',
       freehand: 'Freehand',
+      move: 'Move',
+      shapeDoes: 'What the shape does',
+      add: 'Add',
+      cutAway: 'Cut away',
       undo: 'Undo',
       clearAll: 'Clear all',
-      strokeWidth: 'Stroke width',
-      exportSvg: 'Export SVG',
-      includeBackground: 'Include background',
-      move: 'Move',
+      changeImage: 'Change image',
+      canvas: 'Drawing area',
+      shapeSize: 'The shape',
+      width: 'How wide should the piece be? (mm)',
+      widthError: 'Enter a size between {min} and {max} mm.',
+      pieces: 'Loose pieces',
+      engraving: 'How much should be engraved?',
+      less: 'Less',
+      more: 'More',
+      exportSvg: 'Download the cut file (SVG)',
+      keyboard: 'With a keyboard: move to the drawing area. Enter places a rectangle or circle, the arrow keys move it, + and − change its size and Delete removes it.',
     },
     pdfTools: {
       tabMerge: 'Merge',
@@ -1050,6 +1323,102 @@ export const translations: Record<string, Translation> = {
       processing: 'Processing...',
       download: 'Download PNG',
     },
+    pngToSvg: {
+      mode: 'Mode',
+      blackWhite: 'Black and white',
+      color: 'Color',
+      threshold: 'Threshold',
+      moreBlack: 'More black',
+      moreWhite: 'More white',
+      colorCount: 'Number of colors',
+      resolution: 'Resolution',
+      smallerFile: 'Smaller file',
+      moreDetail: 'More detail',
+      convert: 'Convert to SVG',
+      converting: 'Converting…',
+      download: 'Download SVG',
+    },
+    srtEditor: {
+      pasteLabel: 'Or paste SRT text',
+      example: 'Hello and welcome!',
+      parse: 'Read the text',
+      shift: 'Shift all times (seconds, can be negative)',
+      apply: 'Apply',
+      blocks: 'Text blocks: {antal}',
+      startTime: 'Start time, text block {nr}',
+      endTime: 'End time, text block {nr}',
+      blockText: 'Text, text block {nr}',
+      copy: 'Copy SRT',
+      copied: 'Copied!',
+      download: 'Download .srt',
+      defaultName: 'subtitles',
+      errorEmpty: 'No subtitles found. Check that the text is in SRT format.',
+      errorTimestamp: 'Invalid timestamp: "{text}". Write it like this: 00:01:23,456.',
+      errorTiming: 'Could not find a time line in text block {nr}.',
+      errorCopy: 'Could not copy to the clipboard.',
+    },
+    batchQr: {
+      listLabel: 'List with one line per QR code',
+      upload: 'Choose .txt or .csv',
+      example: 'https://example.com/1\nhttps://example.com/2, Label 2\nText for a third QR code',
+      tip: 'Add a comma and a label after the content to give the QR code its own label and file name.',
+      showLabels: 'Show a label under each QR code',
+      generate: 'Create QR codes',
+      generating: 'Creating…',
+      created: 'QR codes created: {antal}',
+      downloadAll: 'Download all',
+      errorEmpty: 'Write at least one line of text. Each line becomes a QR code.',
+      errorTooMany: 'At most {max} QR codes at a time. Shorten the list.',
+      errorFailed: 'The QR codes could not be created. A line may be too long.',
+    },
+    audioTrimmer: {
+      decoding: 'Reading the audio…',
+      selected: 'Selected length',
+      play: 'Play selection',
+      stop: 'Stop',
+      download: 'Trim and download (WAV)',
+      defaultName: 'audio',
+      fileSuffix: 'trimmed',
+      errorDecode: 'Could not read the audio file. It may be damaged or in a format the browser does not support. MP3, WAV, M4A and OGG usually work.',
+    },
+    mediaConverter: {
+      formatWav: 'WAV (uncompressed audio)',
+      formatWebmAudio: 'WebM (audio, Opus)',
+      formatWebmVideo: 'WebM (video)',
+      formatExtract: 'Only the audio (WebM)',
+      file: 'File',
+      format: 'Format',
+      unknown: 'Unknown',
+      size: 'Size',
+      length: 'Length',
+      convertTo: 'Convert to',
+      convert: 'Convert',
+      converting: 'Converting…',
+      decoding: 'Reading the audio…',
+      loadingVideo: 'Reading the video…',
+      done: 'Done',
+      download: 'Download {namn}',
+      errorFailed: 'The file could not be converted. It may be damaged or in a format the browser does not support.',
+    },
+    videoToGif: {
+      fps: 'Frames per second',
+      width: 'Width',
+      frames: 'Frames',
+      tooMany: 'too many, at most {max}',
+      create: 'Create GIF',
+      creating: 'Creating GIF…',
+      changeVideo: 'Change video',
+      download: 'Download GIF',
+      errorType: 'Choose a video file.',
+      errorFailed: 'The video could not be turned into a GIF. It may be damaged or in a format the browser does not support.',
+    },
+    embeddedApp: {
+      fullscreen: 'Full screen',
+      exitFullscreen: 'Exit full screen',
+      openNewTab: 'Open in a new tab',
+      focusMode: 'Focus mode (for iPad and kiosk)',
+      focusModeHint: 'Leaves ByteBox and shows only TrainCells at its own address. Good for an iPad locked to a single app.',
+    },
     tools: {
       'png-till-svg': { name: 'Image to vector', description: 'Turn an image into something you can enlarge as much as you like without it going blurry.', hint: 'An ordinary image is built from tiny squares and turns grainy when you scale it up. A vector is built from lines and stays sharp at any size. Needed if the image is going to be cut, engraved or printed large.' },
       'fargpalett': { name: 'Colour palette', description: 'Gather the colours you want for your project and copy their codes.', hint: 'Every colour has a code, for example #3b82f6. The code is what you type into other programs to get exactly the same colour.' },
@@ -1067,7 +1436,7 @@ export const translations: Record<string, Translation> = {
       'ljudklipp': { name: 'Trim audio', description: 'Shorten a recording or pull out just the part you want.', hint: 'Choose where the clip starts and ends. You get it back as a WAV file.' },
       'padgrid': { name: 'PadGrid', description: 'Build music by clicking a grid. Start loops and layer sounds on top of each other.', hint: 'Each square is a loop that plays over and over. Click another square in the same column to swap loops. The tool shows you how it works the first time.' },
       'ascii-konst': { name: 'Picture made of letters', description: 'Turn a photo into an image built from characters and letters.', hint: 'It is called ASCII art, and it is how computers drew pictures before they could show real photographs.' },
-      'skarfilsgenerator': { name: 'Cut file for a laser', description: 'Draw the lines where the machine should cut, and download a file it understands.', hint: 'Load an image, draw cut lines around it and export as SVG with correct measurements in millimetres.' },
+      'skarfilsgenerator': { name: 'Cut file for a laser', description: 'Draw the lines where the machine should cut, and download a file it understands.', hint: 'Load the image to engrave and draw where the laser should cut. Choose how wide the piece should be and the file gets the right size.' },
       'pdf-verktyg': { name: 'PDF tools', description: 'Merge several PDF files, sign a document, or fill in a form.', hint: 'Three common jobs in one place. You draw your signature straight onto the screen.' },
       'ocr': { name: 'Text from a picture', description: 'Photograph a page or take a screenshot. The tool reads the text so you can copy it.', hint: 'Works best on printed text that is straight and in focus. Handwriting rarely comes out right.' },
       'traincells': { name: 'TrainCells', description: 'Build your own game. Draw characters, build levels and play straight away.', hint: 'You draw everything yourself, square by square. The game can be saved and shared with others.' },
@@ -1081,6 +1450,13 @@ export const translations: Record<string, Translation> = {
     common: {
       imageLoadError: 'No se pudo leer el archivo de imagen. Puede estar dañado o en un formato que el navegador no admite.',
       fileTooLarge: 'El archivo es demasiado grande ({storlek}). ByteBox trabaja en la memoria del navegador, por eso el límite aquí es {max}. Prueba con un archivo más pequeño.',
+      language: 'Idioma',
+      theme: 'Apariencia',
+      fileReadError: 'No se pudo leer el archivo.',
+      filePrivacy: 'Todo ocurre localmente en tu navegador. El archivo nunca se sube a ningún sitio.',
+      start: 'Inicio',
+      end: 'Fin',
+      original: 'Original',
     },
     workbench: {
       choose: {
@@ -1110,18 +1486,16 @@ export const translations: Record<string, Translation> = {
     loading: 'Cargando…',
     home: {
       heading: '¿Qué quieres hacer?',
-      lead: 'Aquí están todas las herramientas. Cada una hace una cosa.',
-      chooseFile: '¿Ya tienes un archivo? Suéltalo aquí',
-      dragHint: 'y ByteBox elige el tipo por ti',
+      lead: 'Herramientas gratis. Lo que haces se queda en tu propio dispositivo.',
       privacy: 'El archivo no se abre ni se envía a ningún sitio. ByteBox solo mira qué tipo de archivo es.',
-      orPick: 'Mostrar solo lo que funciona con:',
+      orPick: 'Tengo',
+      needsTablet: 'Necesita una tableta o un ordenador',
+      needsComputer: 'Necesita un ordenador',
       youHave: 'Tienes',
       unknownFile: 'ByteBox no reconoce este archivo. Elige qué es aquí arriba o busca una herramienta.',
       changeFile: 'Cambiar archivo',
       clear: 'Mostrar todas las herramientas',
       matchCount: '{n} herramientas sirven',
-      worksOn: 'Funciona en',
-      allDevices: 'Todos los dispositivos',
       kinds: {
         bild: 'Una imagen',
         heic: 'Una foto HEIC de iPhone',
@@ -1294,6 +1668,7 @@ export const translations: Record<string, Translation> = {
       camera: 'Cámara',
       tags: 'campos de metadatos en total',
       none: 'No se encontraron metadatos en esta imagen. Ya está limpia.',
+      unreadable: 'No se puede ver qué hay oculto en este tipo de archivo. Límpialo de todos modos y desaparecerá todo.',
       clean: 'Eliminar metadatos',
       cleaned: 'Metadatos eliminados. Descarga la imagen limpia.',
       download: 'Descargar imagen limpia',
@@ -1328,6 +1703,14 @@ export const translations: Record<string, Translation> = {
     },
     embroideryViewer: {
       formats: 'PES (Brother, Babylock, Bernina) · DST (Tajima y la mayoría de máquinas industriales) · JEF (Janome, Elna)',
+      stitches: 'Puntadas',
+      dimensions: 'Medidas',
+      colorChanges: 'Cambios de color',
+      threadColors: 'Colores de hilo',
+      zoomIn: 'Acercar',
+      zoomOut: 'Alejar',
+      zoomReset: 'Restablecer el zoom',
+      errorFile: 'No se pudo leer el archivo. Comprueba que sea un archivo PES, DST o JEF.',
     },
     imageCropper: {
       formats: {
@@ -1345,15 +1728,28 @@ export const translations: Record<string, Translation> = {
       download: 'Descargar',
     },
     cutFileGenerator: {
+      help: 'Lo negro se graba. Dibuja por dónde debe cortar el láser. Las formas que se solapan se unen, y una forma dentro de otra es un agujero.',
+      shapes: 'Forma',
       rect: 'Rectángulo',
       circle: 'Círculo',
       freehand: 'Mano alzada',
+      move: 'Mover',
+      shapeDoes: 'Qué hace la forma',
+      add: 'Añadir',
+      cutAway: 'Quitar',
       undo: 'Deshacer',
       clearAll: 'Borrar todo',
-      strokeWidth: 'Grosor de línea',
-      exportSvg: 'Exportar SVG',
-      includeBackground: 'Incluir fondo',
-      move: 'Mover',
+      changeImage: 'Cambiar imagen',
+      canvas: 'Área de dibujo',
+      shapeSize: 'La forma',
+      width: '¿Qué ancho tendrá la pieza? (mm)',
+      widthError: 'Escribe una medida entre {min} y {max} mm.',
+      pieces: 'Piezas sueltas',
+      engraving: '¿Cuánto se graba?',
+      less: 'Menos',
+      more: 'Más',
+      exportSvg: 'Descargar el archivo de corte (SVG)',
+      keyboard: 'Con teclado: ve al área de dibujo. Intro coloca un rectángulo o círculo, las flechas lo mueven, + y − cambian el tamaño y Supr lo borra.',
     },
     pdfTools: {
       tabMerge: 'Fusionar',
@@ -1412,6 +1808,102 @@ export const translations: Record<string, Translation> = {
       processing: 'Procesando...',
       download: 'Descargar PNG',
     },
+    pngToSvg: {
+      mode: 'Modo',
+      blackWhite: 'Blanco y negro',
+      color: 'Color',
+      threshold: 'Umbral',
+      moreBlack: 'Más negro',
+      moreWhite: 'Más blanco',
+      colorCount: 'Número de colores',
+      resolution: 'Resolución',
+      smallerFile: 'Archivo más pequeño',
+      moreDetail: 'Más detalle',
+      convert: 'Convertir a SVG',
+      converting: 'Convirtiendo…',
+      download: 'Descargar SVG',
+    },
+    srtEditor: {
+      pasteLabel: 'O pega texto SRT',
+      example: '¡Hola y bienvenidos!',
+      parse: 'Leer el texto',
+      shift: 'Desplazar todos los tiempos (segundos, puede ser negativo)',
+      apply: 'Aplicar',
+      blocks: 'Bloques de texto: {antal}',
+      startTime: 'Tiempo de inicio, bloque {nr}',
+      endTime: 'Tiempo de fin, bloque {nr}',
+      blockText: 'Texto, bloque {nr}',
+      copy: 'Copiar SRT',
+      copied: '¡Copiado!',
+      download: 'Descargar .srt',
+      defaultName: 'subtitulos',
+      errorEmpty: 'No se encontraron subtítulos. Comprueba que el texto esté en formato SRT.',
+      errorTimestamp: 'Marca de tiempo no válida: "{text}". Escríbela así: 00:01:23,456.',
+      errorTiming: 'No se encontró la línea de tiempo en el bloque {nr}.',
+      errorCopy: 'No se pudo copiar al portapapeles.',
+    },
+    batchQr: {
+      listLabel: 'Lista con una línea por código QR',
+      upload: 'Elegir .txt o .csv',
+      example: 'https://example.com/1\nhttps://example.com/2, Etiqueta 2\nTexto para un tercer código QR',
+      tip: 'Añade una coma y una etiqueta después del contenido para que el código QR tenga su propia etiqueta y nombre de archivo.',
+      showLabels: 'Mostrar la etiqueta debajo de cada código QR',
+      generate: 'Crear códigos QR',
+      generating: 'Creando…',
+      created: 'Códigos QR creados: {antal}',
+      downloadAll: 'Descargar todos',
+      errorEmpty: 'Escribe al menos una línea de texto. Cada línea será un código QR.',
+      errorTooMany: 'Como máximo {max} códigos QR a la vez. Acorta la lista.',
+      errorFailed: 'No se pudieron crear los códigos QR. Puede que una línea sea demasiado larga.',
+    },
+    audioTrimmer: {
+      decoding: 'Leyendo el audio…',
+      selected: 'Duración elegida',
+      play: 'Reproducir la selección',
+      stop: 'Parar',
+      download: 'Recortar y descargar (WAV)',
+      defaultName: 'audio',
+      fileSuffix: 'recortado',
+      errorDecode: 'No se pudo leer el archivo de audio. Puede estar dañado o en un formato que el navegador no admite. MP3, WAV, M4A y OGG suelen funcionar.',
+    },
+    mediaConverter: {
+      formatWav: 'WAV (audio sin comprimir)',
+      formatWebmAudio: 'WebM (audio, Opus)',
+      formatWebmVideo: 'WebM (vídeo)',
+      formatExtract: 'Solo el audio (WebM)',
+      file: 'Archivo',
+      format: 'Formato',
+      unknown: 'Desconocido',
+      size: 'Tamaño',
+      length: 'Duración',
+      convertTo: 'Convertir a',
+      convert: 'Convertir',
+      converting: 'Convirtiendo…',
+      decoding: 'Leyendo el audio…',
+      loadingVideo: 'Leyendo el vídeo…',
+      done: 'Listo',
+      download: 'Descargar {namn}',
+      errorFailed: 'No se pudo convertir el archivo. Puede estar dañado o en un formato que el navegador no admite.',
+    },
+    videoToGif: {
+      fps: 'Imágenes por segundo',
+      width: 'Ancho',
+      frames: 'Imágenes',
+      tooMany: 'demasiadas, máximo {max}',
+      create: 'Crear GIF',
+      creating: 'Creando GIF…',
+      changeVideo: 'Cambiar vídeo',
+      download: 'Descargar GIF',
+      errorType: 'Elige un archivo de vídeo.',
+      errorFailed: 'No se pudo convertir el vídeo en GIF. Puede estar dañado o en un formato que el navegador no admite.',
+    },
+    embeddedApp: {
+      fullscreen: 'Pantalla completa',
+      exitFullscreen: 'Salir de pantalla completa',
+      openNewTab: 'Abrir en una pestaña nueva',
+      focusMode: 'Modo concentración (para iPad y quiosco)',
+      focusModeHint: 'Sale de ByteBox y muestra solo TrainCells en su propia dirección. Ideal para un iPad bloqueado en una sola aplicación.',
+    },
     tools: {
       'png-till-svg': { name: 'Imagen a vector', description: 'Convierte una imagen para poder ampliarla todo lo que quieras sin que se vuelva borrosa.', hint: 'Una imagen normal está hecha de cuadraditos y se ve granulada al ampliarla. Un vector está hecho de líneas y se mantiene nítido a cualquier tamaño. Necesario si la imagen se va a cortar, grabar o imprimir en grande.' },
       'fargpalett': { name: 'Paleta de colores', description: 'Reúne los colores que quieres para tu proyecto y copia sus códigos.', hint: 'Cada color tiene un código, por ejemplo #3b82f6. Ese código es lo que escribes en otros programas para obtener exactamente el mismo color.' },
@@ -1429,7 +1921,7 @@ export const translations: Record<string, Translation> = {
       'ljudklipp': { name: 'Recortar audio', description: 'Acorta una grabación o extrae justo la parte que quieres.', hint: 'Elige dónde empieza y acaba el fragmento. Lo recibes como archivo WAV.' },
       'padgrid': { name: 'PadGrid', description: 'Crea música pulsando en una cuadrícula. Lanza bucles y superpone sonidos.', hint: 'Cada casilla es un bucle que se repite. Pulsa otra casilla de la misma columna para cambiar de bucle. La herramienta te enseña cómo funciona la primera vez.' },
       'ascii-konst': { name: 'Imagen hecha de letras', description: 'Convierte una foto en una imagen construida con caracteres y letras.', hint: 'Se llama arte ASCII, y así dibujaban los ordenadores antes de poder mostrar fotografías reales.' },
-      'skarfilsgenerator': { name: 'Archivo de corte para láser', description: 'Dibuja las líneas por donde debe cortar la máquina y descarga un archivo que entienda.', hint: 'Carga una imagen, dibuja las líneas de corte a su alrededor y expórtalo como SVG con las medidas correctas en milímetros.' },
+      'skarfilsgenerator': { name: 'Archivo de corte para láser', description: 'Dibuja las líneas por donde debe cortar la máquina y descarga un archivo que entienda.', hint: 'Carga la imagen que quieres grabar y dibuja por dónde debe cortar el láser. Elige el ancho de la pieza y el archivo tendrá la medida correcta.' },
       'pdf-verktyg': { name: 'Herramientas PDF', description: 'Une varios archivos PDF, firma un documento o rellena un formulario.', hint: 'Tres tareas habituales en un solo sitio. Dibujas tu firma directamente en la pantalla.' },
       'ocr': { name: 'Texto de una imagen', description: 'Fotografía una página o haz una captura. La herramienta lee el texto para que puedas copiarlo.', hint: 'Funciona mejor con texto impreso, recto y enfocado. La letra a mano casi nunca sale bien.' },
       'traincells': { name: 'TrainCells', description: 'Crea tu propio juego. Dibuja personajes, construye niveles y juega al momento.', hint: 'Lo dibujas todo tú, casilla a casilla. El juego se puede guardar y compartir con otros.' },
@@ -1443,6 +1935,13 @@ export const translations: Record<string, Translation> = {
     common: {
       imageLoadError: 'Impossible de lire le fichier image. Il est peut-être endommagé ou dans un format non pris en charge par le navigateur.',
       fileTooLarge: 'Le fichier est trop volumineux ({storlek}). ByteBox travaille dans la mémoire du navigateur, la limite ici est donc {max}. Essayez un fichier plus petit.',
+      language: 'Langue',
+      theme: 'Apparence',
+      fileReadError: 'Impossible de lire le fichier.',
+      filePrivacy: 'Tout se passe localement dans votre navigateur. Le fichier n’est jamais envoyé nulle part.',
+      start: 'Début',
+      end: 'Fin',
+      original: 'Original',
     },
     workbench: {
       choose: {
@@ -1472,18 +1971,16 @@ export const translations: Record<string, Translation> = {
     loading: 'Chargement…',
     home: {
       heading: 'Qu\'est-ce que tu veux faire ?',
-      lead: 'Voici tous les outils. Chacun fait une chose.',
-      chooseFile: 'Tu as déjà un fichier ? Dépose-le ici',
-      dragHint: 'et ByteBox choisit le bon type pour toi',
+      lead: 'Des outils gratuits. Ce que tu fais reste sur ton propre appareil.',
       privacy: 'Le fichier n\'est pas ouvert et n\'est envoyé nulle part. ByteBox regarde seulement quel type de fichier c\'est.',
-      orPick: 'Afficher seulement ce qui marche avec :',
+      orPick: 'J’ai',
+      needsTablet: 'Il faut une tablette ou un ordinateur',
+      needsComputer: 'Il faut un ordinateur',
       youHave: 'Tu as',
       unknownFile: 'ByteBox ne reconnaît pas ce fichier. Choisis ce que c’est ci-dessus, ou cherche un outil.',
       changeFile: 'Changer de fichier',
       clear: 'Afficher tous les outils',
       matchCount: '{n} outils conviennent',
-      worksOn: 'Fonctionne sur',
-      allDevices: 'Tous les appareils',
       kinds: {
         bild: 'Une image',
         heic: 'Une photo HEIC d\'iPhone',
@@ -1656,6 +2153,7 @@ export const translations: Record<string, Translation> = {
       camera: 'Appareil photo',
       tags: 'champs de métadonnées au total',
       none: 'Aucune métadonnée trouvée dans cette image. Elle est déjà propre.',
+      unreadable: 'Impossible de voir ce qui est caché dans ce type de fichier. Nettoie-le quand même et tout disparaît.',
       clean: 'Supprimer les métadonnées',
       cleaned: 'Métadonnées supprimées. Téléchargez l\'image propre.',
       download: 'Télécharger l\'image propre',
@@ -1690,6 +2188,14 @@ export const translations: Record<string, Translation> = {
     },
     embroideryViewer: {
       formats: 'PES (Brother, Babylock, Bernina) · DST (Tajima et la plupart des machines industrielles) · JEF (Janome, Elna)',
+      stitches: 'Points',
+      dimensions: 'Dimensions',
+      colorChanges: 'Changements de couleur',
+      threadColors: 'Couleurs de fil',
+      zoomIn: 'Zoomer',
+      zoomOut: 'Dézoomer',
+      zoomReset: 'Réinitialiser le zoom',
+      errorFile: 'Impossible de lire le fichier. Vérifiez qu’il s’agit d’un fichier PES, DST ou JEF.',
     },
     imageCropper: {
       formats: {
@@ -1707,15 +2213,28 @@ export const translations: Record<string, Translation> = {
       download: 'Télécharger',
     },
     cutFileGenerator: {
+      help: 'Le noir est gravé. Dessinez là où le laser doit couper. Les formes qui se chevauchent n’en font qu’une, et une forme dans une autre devient un trou.',
+      shapes: 'Forme',
       rect: 'Rectangle',
       circle: 'Cercle',
       freehand: 'Main levée',
+      move: 'Déplacer',
+      shapeDoes: 'Ce que fait la forme',
+      add: 'Ajouter',
+      cutAway: 'Enlever',
       undo: 'Annuler',
       clearAll: 'Tout effacer',
-      strokeWidth: 'Épaisseur du trait',
-      exportSvg: 'Exporter SVG',
-      includeBackground: 'Inclure l\'arrière-plan',
-      move: 'Déplacer',
+      changeImage: 'Changer d’image',
+      canvas: 'Zone de dessin',
+      shapeSize: 'La forme',
+      width: 'Quelle largeur pour la pièce ? (mm)',
+      widthError: 'Indiquez une mesure entre {min} et {max} mm.',
+      pieces: 'Pièces séparées',
+      engraving: 'Quelle quantité graver ?',
+      less: 'Moins',
+      more: 'Plus',
+      exportSvg: 'Télécharger le fichier de découpe (SVG)',
+      keyboard: 'Au clavier : allez sur la zone de dessin. Entrée place un rectangle ou un cercle, les flèches le déplacent, + et − changent sa taille et Suppr l’efface.',
     },
     pdfTools: {
       tabMerge: 'Fusionner',
@@ -1774,6 +2293,102 @@ export const translations: Record<string, Translation> = {
       processing: 'Traitement...',
       download: 'Télécharger PNG',
     },
+    pngToSvg: {
+      mode: 'Mode',
+      blackWhite: 'Noir et blanc',
+      color: 'Couleur',
+      threshold: 'Seuil',
+      moreBlack: 'Plus de noir',
+      moreWhite: 'Plus de blanc',
+      colorCount: 'Nombre de couleurs',
+      resolution: 'Résolution',
+      smallerFile: 'Fichier plus léger',
+      moreDetail: 'Plus de détails',
+      convert: 'Convertir en SVG',
+      converting: 'Conversion…',
+      download: 'Télécharger le SVG',
+    },
+    srtEditor: {
+      pasteLabel: 'Ou collez du texte SRT',
+      example: 'Bonjour et bienvenue !',
+      parse: 'Lire le texte',
+      shift: 'Décaler tous les temps (secondes, valeur négative possible)',
+      apply: 'Appliquer',
+      blocks: 'Blocs de texte : {antal}',
+      startTime: 'Temps de début, bloc {nr}',
+      endTime: 'Temps de fin, bloc {nr}',
+      blockText: 'Texte, bloc {nr}',
+      copy: 'Copier le SRT',
+      copied: 'Copié !',
+      download: 'Télécharger le .srt',
+      defaultName: 'sous-titres',
+      errorEmpty: 'Aucun sous-titre trouvé. Vérifiez que le texte est au format SRT.',
+      errorTimestamp: 'Temps non valide : « {text} ». Écrivez-le ainsi : 00:01:23,456.',
+      errorTiming: 'Aucune ligne de temps trouvée dans le bloc {nr}.',
+      errorCopy: 'Impossible de copier dans le presse-papiers.',
+    },
+    batchQr: {
+      listLabel: 'Liste avec une ligne par code QR',
+      upload: 'Choisir un .txt ou .csv',
+      example: 'https://example.com/1\nhttps://example.com/2, Étiquette 2\nTexte pour un troisième code QR',
+      tip: 'Ajoutez une virgule et une étiquette après le contenu pour donner au code QR sa propre étiquette et son nom de fichier.',
+      showLabels: 'Afficher l’étiquette sous chaque code QR',
+      generate: 'Créer les codes QR',
+      generating: 'Création…',
+      created: 'Codes QR créés : {antal}',
+      downloadAll: 'Tout télécharger',
+      errorEmpty: 'Écrivez au moins une ligne de texte. Chaque ligne devient un code QR.',
+      errorTooMany: '{max} codes QR au maximum à la fois. Raccourcissez la liste.',
+      errorFailed: 'Impossible de créer les codes QR. Une ligne est peut-être trop longue.',
+    },
+    audioTrimmer: {
+      decoding: 'Lecture du son…',
+      selected: 'Durée choisie',
+      play: 'Écouter la sélection',
+      stop: 'Arrêter',
+      download: 'Couper et télécharger (WAV)',
+      defaultName: 'son',
+      fileSuffix: 'coupe',
+      errorDecode: 'Impossible de lire le fichier audio. Il est peut-être endommagé ou dans un format non pris en charge par le navigateur. MP3, WAV, M4A et OGG fonctionnent en général.',
+    },
+    mediaConverter: {
+      formatWav: 'WAV (son non compressé)',
+      formatWebmAudio: 'WebM (son, Opus)',
+      formatWebmVideo: 'WebM (vidéo)',
+      formatExtract: 'Seulement le son (WebM)',
+      file: 'Fichier',
+      format: 'Format',
+      unknown: 'Inconnu',
+      size: 'Taille',
+      length: 'Durée',
+      convertTo: 'Convertir en',
+      convert: 'Convertir',
+      converting: 'Conversion…',
+      decoding: 'Lecture du son…',
+      loadingVideo: 'Lecture de la vidéo…',
+      done: 'Terminé',
+      download: 'Télécharger {namn}',
+      errorFailed: 'Impossible de convertir le fichier. Il est peut-être endommagé ou dans un format non pris en charge par le navigateur.',
+    },
+    videoToGif: {
+      fps: 'Images par seconde',
+      width: 'Largeur',
+      frames: 'Images',
+      tooMany: 'trop, {max} au maximum',
+      create: 'Créer le GIF',
+      creating: 'Création du GIF…',
+      changeVideo: 'Changer de vidéo',
+      download: 'Télécharger le GIF',
+      errorType: 'Choisissez un fichier vidéo.',
+      errorFailed: 'Impossible de transformer la vidéo en GIF. Elle est peut-être endommagée ou dans un format non pris en charge par le navigateur.',
+    },
+    embeddedApp: {
+      fullscreen: 'Plein écran',
+      exitFullscreen: 'Quitter le plein écran',
+      openNewTab: 'Ouvrir dans un nouvel onglet',
+      focusMode: 'Mode concentration (pour iPad et borne)',
+      focusModeHint: 'Quitte ByteBox et affiche seulement TrainCells à sa propre adresse. Pratique pour un iPad verrouillé sur une seule application.',
+    },
     tools: {
       'png-till-svg': { name: 'Image en vecteur', description: 'Transformez une image pour pouvoir l’agrandir autant que vous voulez sans qu’elle devienne floue.', hint: 'Une image ordinaire est faite de petits carrés et devient granuleuse quand on l’agrandit. Un vecteur est fait de lignes et reste net à n’importe quelle taille. Nécessaire si l’image doit être découpée, gravée ou imprimée en grand.' },
       'fargpalett': { name: 'Palette de couleurs', description: 'Rassemblez les couleurs de votre projet et copiez leurs codes.', hint: 'Chaque couleur a un code, par exemple #3b82f6. C’est ce code que vous saisissez dans d’autres programmes pour obtenir exactement la même couleur.' },
@@ -1791,7 +2406,7 @@ export const translations: Record<string, Translation> = {
       'ljudklipp': { name: 'Découper un son', description: 'Raccourcissez un enregistrement ou extrayez juste le passage voulu.', hint: 'Choisissez le début et la fin de l’extrait. Vous le récupérez en fichier WAV.' },
       'padgrid': { name: 'PadGrid', description: 'Composez de la musique en cliquant dans une grille. Lancez des boucles et superposez les sons.', hint: 'Chaque case est une boucle qui se répète. Cliquez sur une autre case de la même colonne pour changer de boucle. L’outil vous montre comment ça marche la première fois.' },
       'ascii-konst': { name: 'Image faite de lettres', description: 'Transformez une photo en image construite avec des caractères et des lettres.', hint: 'Cela s’appelle l’art ASCII : c’est ainsi que les ordinateurs dessinaient avant de pouvoir afficher de vraies photographies.' },
-      'skarfilsgenerator': { name: 'Fichier de découpe laser', description: 'Tracez les lignes où la machine doit couper et téléchargez un fichier qu’elle comprend.', hint: 'Chargez une image, tracez les lignes de découpe autour et exportez en SVG avec les bonnes mesures en millimètres.' },
+      'skarfilsgenerator': { name: 'Fichier de découpe laser', description: 'Tracez les lignes où la machine doit couper et téléchargez un fichier qu’elle comprend.', hint: 'Chargez l’image à graver et dessinez là où le laser doit couper. Choisissez la largeur de la pièce et le fichier aura la bonne taille.' },
       'pdf-verktyg': { name: 'Outils PDF', description: 'Fusionnez plusieurs PDF, signez un document ou remplissez un formulaire.', hint: 'Trois tâches courantes au même endroit. Vous dessinez votre signature directement à l’écran.' },
       'ocr': { name: 'Texte depuis une image', description: 'Photographiez une page ou faites une capture. L’outil lit le texte pour que vous puissiez le copier.', hint: 'Fonctionne mieux sur du texte imprimé, droit et net. L’écriture à la main donne rarement un bon résultat.' },
       'traincells': { name: 'TrainCells', description: 'Créez votre propre jeu. Dessinez des personnages, construisez des niveaux et jouez aussitôt.', hint: 'Vous dessinez tout vous-même, case par case. Le jeu peut être enregistré et partagé.' },
@@ -1805,6 +2420,13 @@ export const translations: Record<string, Translation> = {
     common: {
       imageLoadError: 'Die Bilddatei konnte nicht gelesen werden. Sie ist möglicherweise beschädigt oder in einem Format, das der Browser nicht unterstützt.',
       fileTooLarge: 'Die Datei ist zu groß ({storlek}). ByteBox arbeitet im Speicher des Browsers, deshalb liegt die Grenze hier bei {max}. Versuchen Sie eine kleinere Datei.',
+      language: 'Sprache',
+      theme: 'Darstellung',
+      fileReadError: 'Die Datei konnte nicht gelesen werden.',
+      filePrivacy: 'Alles passiert lokal im Browser. Die Datei wird nirgendwohin hochgeladen.',
+      start: 'Anfang',
+      end: 'Ende',
+      original: 'Original',
     },
     workbench: {
       choose: {
@@ -1834,18 +2456,16 @@ export const translations: Record<string, Translation> = {
     loading: 'Wird geladen…',
     home: {
       heading: 'Was willst du machen?',
-      lead: 'Hier sind alle Werkzeuge. Jedes macht eine Sache.',
-      chooseFile: 'Schon eine Datei? Hier ablegen',
-      dragHint: 'und ByteBox wählt die richtige Art für dich',
+      lead: 'Kostenlose Werkzeuge. Was du machst, bleibt auf deinem eigenen Gerät.',
       privacy: 'Die Datei wird nicht geöffnet und nirgendwohin geschickt. ByteBox schaut nur, welche Art Datei es ist.',
-      orPick: 'Nur zeigen, was funktioniert mit:',
+      orPick: 'Ich habe',
+      needsTablet: 'Braucht ein Tablet oder einen Computer',
+      needsComputer: 'Braucht einen Computer',
       youHave: 'Du hast',
       unknownFile: 'ByteBox kennt diese Datei nicht. Wähle oben, was sie ist, oder suche nach einem Werkzeug.',
       changeFile: 'Datei wechseln',
       clear: 'Alle Werkzeuge zeigen',
       matchCount: '{n} Werkzeuge passen',
-      worksOn: 'Läuft auf',
-      allDevices: 'Alle Geräte',
       kinds: {
         bild: 'Ein Bild',
         heic: 'Ein HEIC-Foto vom iPhone',
@@ -2018,6 +2638,7 @@ export const translations: Record<string, Translation> = {
       camera: 'Kamera',
       tags: 'Metadatenfelder insgesamt',
       none: 'Keine Metadaten in diesem Bild gefunden. Es ist bereits sauber.',
+      unreadable: 'Was in dieser Art von Datei versteckt ist, lässt sich nicht erkennen. Bereinige sie trotzdem, dann verschwindet alles.',
       clean: 'Metadaten entfernen',
       cleaned: 'Metadaten entfernt. Lade das saubere Bild herunter.',
       download: 'Sauberes Bild herunterladen',
@@ -2052,6 +2673,14 @@ export const translations: Record<string, Translation> = {
     },
     embroideryViewer: {
       formats: 'PES (Brother, Babylock, Bernina) · DST (Tajima und die meisten Industriemaschinen) · JEF (Janome, Elna)',
+      stitches: 'Stiche',
+      dimensions: 'Maße',
+      colorChanges: 'Farbwechsel',
+      threadColors: 'Garnfarben',
+      zoomIn: 'Vergrößern',
+      zoomOut: 'Verkleinern',
+      zoomReset: 'Zoom zurücksetzen',
+      errorFile: 'Die Datei konnte nicht gelesen werden. Es muss eine PES-, DST- oder JEF-Datei sein.',
     },
     imageCropper: {
       formats: {
@@ -2069,15 +2698,28 @@ export const translations: Record<string, Translation> = {
       download: 'Herunterladen',
     },
     cutFileGenerator: {
+      help: 'Das Schwarze wird graviert. Zeichnen Sie, wo der Laser schneiden soll. Formen, die sich überlappen, werden eine, und eine Form in einer anderen wird ein Loch.',
+      shapes: 'Form',
       rect: 'Rechteck',
       circle: 'Kreis',
       freehand: 'Freihand',
+      move: 'Verschieben',
+      shapeDoes: 'Was die Form macht',
+      add: 'Hinzufügen',
+      cutAway: 'Wegschneiden',
       undo: 'Rückgängig',
       clearAll: 'Alle löschen',
-      strokeWidth: 'Strichbreite',
-      exportSvg: 'SVG exportieren',
-      includeBackground: 'Hintergrund einbeziehen',
-      move: 'Verschieben',
+      changeImage: 'Anderes Bild',
+      canvas: 'Zeichenfläche',
+      shapeSize: 'Die Form',
+      width: 'Wie breit soll das Stück werden? (mm)',
+      widthError: 'Bitte ein Maß zwischen {min} und {max} mm eingeben.',
+      pieces: 'Einzelne Stücke',
+      engraving: 'Wie viel soll graviert werden?',
+      less: 'Weniger',
+      more: 'Mehr',
+      exportSvg: 'Schnittdatei herunterladen (SVG)',
+      keyboard: 'Mit der Tastatur: zur Zeichenfläche gehen. Enter setzt ein Rechteck oder einen Kreis, die Pfeiltasten verschieben, + und − ändern die Größe und Entf löscht.',
     },
     pdfTools: {
       tabMerge: 'Zusammenführen',
@@ -2136,6 +2778,102 @@ export const translations: Record<string, Translation> = {
       processing: 'Verarbeite...',
       download: 'PNG herunterladen',
     },
+    pngToSvg: {
+      mode: 'Modus',
+      blackWhite: 'Schwarz-Weiß',
+      color: 'Farbe',
+      threshold: 'Schwelle',
+      moreBlack: 'Mehr Schwarz',
+      moreWhite: 'Mehr Weiß',
+      colorCount: 'Anzahl der Farben',
+      resolution: 'Auflösung',
+      smallerFile: 'Kleinere Datei',
+      moreDetail: 'Mehr Details',
+      convert: 'In SVG umwandeln',
+      converting: 'Wird umgewandelt…',
+      download: 'SVG herunterladen',
+    },
+    srtEditor: {
+      pasteLabel: 'Oder SRT-Text einfügen',
+      example: 'Hallo und willkommen!',
+      parse: 'Text einlesen',
+      shift: 'Alle Zeiten verschieben (Sekunden, auch negativ)',
+      apply: 'Anwenden',
+      blocks: 'Textblöcke: {antal}',
+      startTime: 'Startzeit, Textblock {nr}',
+      endTime: 'Endzeit, Textblock {nr}',
+      blockText: 'Text, Textblock {nr}',
+      copy: 'SRT kopieren',
+      copied: 'Kopiert!',
+      download: '.srt herunterladen',
+      defaultName: 'untertitel',
+      errorEmpty: 'Keine Untertitel gefunden. Der Text muss im SRT-Format sein.',
+      errorTimestamp: 'Ungültige Zeitangabe: „{text}“. Richtig ist zum Beispiel: 00:01:23,456.',
+      errorTiming: 'In Textblock {nr} fehlt die Zeile mit den Zeiten.',
+      errorCopy: 'Kopieren in die Zwischenablage hat nicht geklappt.',
+    },
+    batchQr: {
+      listLabel: 'Liste mit einer Zeile pro QR-Code',
+      upload: '.txt oder .csv wählen',
+      example: 'https://example.com/1\nhttps://example.com/2, Etikett 2\nText für einen dritten QR-Code',
+      tip: 'Ein Komma und ein Etikett nach dem Inhalt geben dem QR-Code ein eigenes Etikett und einen eigenen Dateinamen.',
+      showLabels: 'Etikett unter jedem QR-Code anzeigen',
+      generate: 'QR-Codes erstellen',
+      generating: 'Wird erstellt…',
+      created: 'Erstellte QR-Codes: {antal}',
+      downloadAll: 'Alle herunterladen',
+      errorEmpty: 'Mindestens eine Zeile Text ist nötig. Jede Zeile wird ein QR-Code.',
+      errorTooMany: 'Höchstens {max} QR-Codes auf einmal. Die Liste ist zu lang.',
+      errorFailed: 'Die QR-Codes konnten nicht erstellt werden. Vielleicht ist eine Zeile zu lang.',
+    },
+    audioTrimmer: {
+      decoding: 'Audio wird eingelesen…',
+      selected: 'Gewählte Länge',
+      play: 'Auswahl abspielen',
+      stop: 'Stoppen',
+      download: 'Schneiden und herunterladen (WAV)',
+      defaultName: 'audio',
+      fileSuffix: 'geschnitten',
+      errorDecode: 'Die Audiodatei konnte nicht gelesen werden. Sie ist möglicherweise beschädigt oder in einem Format, das der Browser nicht unterstützt. MP3, WAV, M4A und OGG funktionieren meistens.',
+    },
+    mediaConverter: {
+      formatWav: 'WAV (unkomprimiertes Audio)',
+      formatWebmAudio: 'WebM (Audio, Opus)',
+      formatWebmVideo: 'WebM (Video)',
+      formatExtract: 'Nur der Ton (WebM)',
+      file: 'Datei',
+      format: 'Format',
+      unknown: 'Unbekannt',
+      size: 'Größe',
+      length: 'Länge',
+      convertTo: 'Umwandeln in',
+      convert: 'Umwandeln',
+      converting: 'Wird umgewandelt…',
+      decoding: 'Audio wird eingelesen…',
+      loadingVideo: 'Video wird eingelesen…',
+      done: 'Fertig',
+      download: '{namn} herunterladen',
+      errorFailed: 'Die Datei konnte nicht umgewandelt werden. Sie ist möglicherweise beschädigt oder in einem Format, das der Browser nicht unterstützt.',
+    },
+    videoToGif: {
+      fps: 'Bilder pro Sekunde',
+      width: 'Breite',
+      frames: 'Bilder',
+      tooMany: 'zu viele, höchstens {max}',
+      create: 'GIF erstellen',
+      creating: 'GIF wird erstellt…',
+      changeVideo: 'Anderes Video',
+      download: 'GIF herunterladen',
+      errorType: 'Bitte eine Videodatei wählen.',
+      errorFailed: 'Aus dem Video konnte kein GIF werden. Es ist möglicherweise beschädigt oder in einem Format, das der Browser nicht unterstützt.',
+    },
+    embeddedApp: {
+      fullscreen: 'Vollbild',
+      exitFullscreen: 'Vollbild beenden',
+      openNewTab: 'In neuem Tab öffnen',
+      focusMode: 'Fokusmodus (für iPad und Kiosk)',
+      focusModeHint: 'Verlässt ByteBox und zeigt nur TrainCells unter einer eigenen Adresse. Passt für ein iPad, das auf eine einzige App gesperrt ist.',
+    },
     tools: {
       'png-till-svg': { name: 'Bild zu Vektor', description: 'Machen Sie aus einem Bild etwas, das Sie beliebig vergrößern können, ohne dass es unscharf wird.', hint: 'Ein gewöhnliches Bild besteht aus winzigen Quadraten und wird beim Vergrößern körnig. Ein Vektor besteht aus Linien und bleibt in jeder Größe scharf. Nötig, wenn das Bild geschnitten, graviert oder groß gedruckt werden soll.' },
       'fargpalett': { name: 'Farbpalette', description: 'Sammeln Sie die Farben für Ihr Projekt und kopieren Sie ihre Codes.', hint: 'Jede Farbe hat einen Code, zum Beispiel #3b82f6. Diesen Code geben Sie in anderen Programmen ein, um genau dieselbe Farbe zu bekommen.' },
@@ -2153,7 +2891,7 @@ export const translations: Record<string, Translation> = {
       'ljudklipp': { name: 'Ton zuschneiden', description: 'Kürzen Sie eine Aufnahme oder holen Sie genau die Stelle heraus, die Sie brauchen.', hint: 'Wählen Sie Anfang und Ende des Ausschnitts. Sie bekommen ihn als WAV-Datei zurück.' },
       'padgrid': { name: 'PadGrid', description: 'Bauen Sie Musik durch Klicken in einem Raster. Starten Sie Schleifen und legen Sie Klänge übereinander.', hint: 'Jedes Feld ist eine Schleife, die sich wiederholt. Ein Klick auf ein anderes Feld derselben Spalte wechselt die Schleife. Beim ersten Mal zeigt das Werkzeug, wie es geht.' },
       'ascii-konst': { name: 'Bild aus Buchstaben', description: 'Machen Sie aus einem Foto ein Bild aus Zeichen und Buchstaben.', hint: 'Das heißt ASCII-Kunst, so zeichneten Computer Bilder, bevor sie echte Fotos anzeigen konnten.' },
-      'skarfilsgenerator': { name: 'Schnittdatei für den Laser', description: 'Zeichnen Sie die Linien, an denen die Maschine schneiden soll, und laden Sie eine Datei herunter, die sie versteht.', hint: 'Bild laden, Schnittlinien darum zeichnen und als SVG mit korrekten Maßen in Millimetern exportieren.' },
+      'skarfilsgenerator': { name: 'Schnittdatei für den Laser', description: 'Zeichnen Sie die Linien, an denen die Maschine schneiden soll, und laden Sie eine Datei herunter, die sie versteht.', hint: 'Laden Sie das Bild zum Gravieren und zeichnen Sie, wo der Laser schneiden soll. Wählen Sie die Breite des Stücks, dann stimmen die Maße der Datei.' },
       'pdf-verktyg': { name: 'PDF-Werkzeuge', description: 'Führen Sie mehrere PDF-Dateien zusammen, unterschreiben Sie ein Dokument oder füllen Sie ein Formular aus.', hint: 'Drei häufige Aufgaben an einem Ort. Ihre Unterschrift zeichnen Sie direkt auf dem Bildschirm.' },
       'ocr': { name: 'Text aus einem Bild', description: 'Fotografieren Sie eine Seite oder machen Sie einen Screenshot. Das Werkzeug liest den Text, damit Sie ihn kopieren können.', hint: 'Funktioniert am besten bei gedrucktem Text, der gerade und scharf ist. Handschrift wird selten richtig erkannt.' },
       'traincells': { name: 'TrainCells', description: 'Bauen Sie Ihr eigenes Spiel. Zeichnen Sie Figuren, bauen Sie Level und spielen Sie sofort.', hint: 'Sie zeichnen alles selbst, Feld für Feld. Das Spiel lässt sich speichern und mit anderen teilen.' },
@@ -2167,6 +2905,13 @@ export const translations: Record<string, Translation> = {
     common: {
       imageLoadError: 'Não foi possível ler o ficheiro de imagem. Pode estar danificado ou num formato que o navegador não suporta.',
       fileTooLarge: 'O ficheiro é demasiado grande ({storlek}). O ByteBox trabalha na memória do navegador, por isso o limite aqui é {max}. Experimente um ficheiro mais pequeno.',
+      language: 'Idioma',
+      theme: 'Aparência',
+      fileReadError: 'Não foi possível ler o ficheiro.',
+      filePrivacy: 'Tudo acontece localmente no seu navegador. O ficheiro nunca é enviado para lado nenhum.',
+      start: 'Início',
+      end: 'Fim',
+      original: 'Original',
     },
     workbench: {
       choose: {
@@ -2196,18 +2941,16 @@ export const translations: Record<string, Translation> = {
     loading: 'Carregando…',
     home: {
       heading: 'O que você quer fazer?',
-      lead: 'Aqui estão todas as ferramentas. Cada uma faz uma coisa.',
-      chooseFile: 'Já tem um arquivo? Solte aqui',
-      dragHint: 'e o ByteBox escolhe o tipo certo para você',
+      lead: 'Ferramentas grátis. O que você faz fica no seu próprio aparelho.',
       privacy: 'O arquivo não é aberto nem enviado para lugar nenhum. O ByteBox só olha que tipo de arquivo é.',
-      orPick: 'Mostrar só o que funciona com:',
+      orPick: 'Eu tenho',
+      needsTablet: 'Precisa de um tablet ou computador',
+      needsComputer: 'Precisa de um computador',
       youHave: 'Você tem',
       unknownFile: 'O ByteBox não reconhece este arquivo. Escolha o que ele é aqui em cima ou procure uma ferramenta.',
       changeFile: 'Trocar arquivo',
       clear: 'Mostrar todas as ferramentas',
       matchCount: '{n} ferramentas servem',
-      worksOn: 'Funciona em',
-      allDevices: 'Todos os aparelhos',
       kinds: {
         bild: 'Uma imagem',
         heic: 'Uma foto HEIC do iPhone',
@@ -2380,6 +3123,7 @@ export const translations: Record<string, Translation> = {
       camera: 'Câmara',
       tags: 'campos de metadados no total',
       none: 'Nenhum metadado encontrado nesta imagem. Já está limpa.',
+      unreadable: 'Não dá para ver o que está escondido neste tipo de arquivo. Limpe mesmo assim e tudo desaparece.',
       clean: 'Remover metadados',
       cleaned: 'Metadados removidos. Descarregue a imagem limpa.',
       download: 'Descarregar imagem limpa',
@@ -2414,6 +3158,14 @@ export const translations: Record<string, Translation> = {
     },
     embroideryViewer: {
       formats: 'PES (Brother, Babylock, Bernina) · DST (Tajima e a maioria das máquinas industriais) · JEF (Janome, Elna)',
+      stitches: 'Pontos',
+      dimensions: 'Medidas',
+      colorChanges: 'Mudanças de cor',
+      threadColors: 'Cores de linha',
+      zoomIn: 'Aproximar',
+      zoomOut: 'Afastar',
+      zoomReset: 'Repor o zoom',
+      errorFile: 'Não foi possível ler o ficheiro. Verifique se é um ficheiro PES, DST ou JEF.',
     },
     imageCropper: {
       formats: {
@@ -2431,15 +3183,28 @@ export const translations: Record<string, Translation> = {
       download: 'Baixar',
     },
     cutFileGenerator: {
+      help: 'O preto é gravado. Desenhe onde o laser deve cortar. As formas que se sobrepõem ficam uma só, e uma forma dentro de outra é um furo.',
+      shapes: 'Forma',
       rect: 'Retângulo',
       circle: 'Círculo',
       freehand: 'Mão livre',
+      move: 'Mover',
+      shapeDoes: 'O que a forma faz',
+      add: 'Adicionar',
+      cutAway: 'Retirar',
       undo: 'Desfazer',
       clearAll: 'Limpar tudo',
-      strokeWidth: 'Espessura do traço',
-      exportSvg: 'Exportar SVG',
-      includeBackground: 'Incluir fundo',
-      move: 'Mover',
+      changeImage: 'Mudar de imagem',
+      canvas: 'Área de desenho',
+      shapeSize: 'A forma',
+      width: 'Que largura terá a peça? (mm)',
+      widthError: 'Escreva uma medida entre {min} e {max} mm.',
+      pieces: 'Peças soltas',
+      engraving: 'Quanto deve ser gravado?',
+      less: 'Menos',
+      more: 'Mais',
+      exportSvg: 'Descarregar o ficheiro de corte (SVG)',
+      keyboard: 'Com o teclado: vá até à área de desenho. Enter coloca um retângulo ou círculo, as setas movem-no, + e − mudam o tamanho e Delete apaga-o.',
     },
     pdfTools: {
       tabMerge: 'Mesclar',
@@ -2498,6 +3263,102 @@ export const translations: Record<string, Translation> = {
       processing: 'Processando...',
       download: 'Baixar PNG',
     },
+    pngToSvg: {
+      mode: 'Modo',
+      blackWhite: 'Preto e branco',
+      color: 'Cor',
+      threshold: 'Limiar',
+      moreBlack: 'Mais preto',
+      moreWhite: 'Mais branco',
+      colorCount: 'Número de cores',
+      resolution: 'Resolução',
+      smallerFile: 'Ficheiro mais pequeno',
+      moreDetail: 'Mais detalhe',
+      convert: 'Converter para SVG',
+      converting: 'A converter…',
+      download: 'Descarregar SVG',
+    },
+    srtEditor: {
+      pasteLabel: 'Ou cole texto SRT',
+      example: 'Olá e bem-vindos!',
+      parse: 'Ler o texto',
+      shift: 'Deslocar todos os tempos (segundos, pode ser negativo)',
+      apply: 'Aplicar',
+      blocks: 'Blocos de texto: {antal}',
+      startTime: 'Tempo de início, bloco {nr}',
+      endTime: 'Tempo de fim, bloco {nr}',
+      blockText: 'Texto, bloco {nr}',
+      copy: 'Copiar SRT',
+      copied: 'Copiado!',
+      download: 'Descarregar .srt',
+      defaultName: 'legendas',
+      errorEmpty: 'Não foram encontradas legendas. Verifique se o texto está no formato SRT.',
+      errorTimestamp: 'Tempo inválido: "{text}". Escreva-o assim: 00:01:23,456.',
+      errorTiming: 'Não foi encontrada a linha de tempo no bloco {nr}.',
+      errorCopy: 'Não foi possível copiar para a área de transferência.',
+    },
+    batchQr: {
+      listLabel: 'Lista com uma linha por código QR',
+      upload: 'Escolher .txt ou .csv',
+      example: 'https://example.com/1\nhttps://example.com/2, Etiqueta 2\nTexto para um terceiro código QR',
+      tip: 'Acrescente uma vírgula e uma etiqueta depois do conteúdo para dar ao código QR a sua própria etiqueta e nome de ficheiro.',
+      showLabels: 'Mostrar a etiqueta por baixo de cada código QR',
+      generate: 'Criar códigos QR',
+      generating: 'A criar…',
+      created: 'Códigos QR criados: {antal}',
+      downloadAll: 'Descarregar todos',
+      errorEmpty: 'Escreva pelo menos uma linha de texto. Cada linha torna-se um código QR.',
+      errorTooMany: 'No máximo {max} códigos QR de cada vez. Encurte a lista.',
+      errorFailed: 'Não foi possível criar os códigos QR. Uma linha pode ser demasiado longa.',
+    },
+    audioTrimmer: {
+      decoding: 'A ler o áudio…',
+      selected: 'Duração escolhida',
+      play: 'Reproduzir a seleção',
+      stop: 'Parar',
+      download: 'Cortar e descarregar (WAV)',
+      defaultName: 'audio',
+      fileSuffix: 'cortado',
+      errorDecode: 'Não foi possível ler o ficheiro de áudio. Pode estar danificado ou num formato que o navegador não suporta. MP3, WAV, M4A e OGG costumam funcionar.',
+    },
+    mediaConverter: {
+      formatWav: 'WAV (áudio sem compressão)',
+      formatWebmAudio: 'WebM (áudio, Opus)',
+      formatWebmVideo: 'WebM (vídeo)',
+      formatExtract: 'Só o áudio (WebM)',
+      file: 'Ficheiro',
+      format: 'Formato',
+      unknown: 'Desconhecido',
+      size: 'Tamanho',
+      length: 'Duração',
+      convertTo: 'Converter para',
+      convert: 'Converter',
+      converting: 'A converter…',
+      decoding: 'A ler o áudio…',
+      loadingVideo: 'A ler o vídeo…',
+      done: 'Concluído',
+      download: 'Descarregar {namn}',
+      errorFailed: 'Não foi possível converter o ficheiro. Pode estar danificado ou num formato que o navegador não suporta.',
+    },
+    videoToGif: {
+      fps: 'Imagens por segundo',
+      width: 'Largura',
+      frames: 'Imagens',
+      tooMany: 'demasiadas, no máximo {max}',
+      create: 'Criar GIF',
+      creating: 'A criar o GIF…',
+      changeVideo: 'Mudar de vídeo',
+      download: 'Descarregar GIF',
+      errorType: 'Escolha um ficheiro de vídeo.',
+      errorFailed: 'Não foi possível transformar o vídeo em GIF. Pode estar danificado ou num formato que o navegador não suporta.',
+    },
+    embeddedApp: {
+      fullscreen: 'Ecrã inteiro',
+      exitFullscreen: 'Sair do ecrã inteiro',
+      openNewTab: 'Abrir num novo separador',
+      focusMode: 'Modo de foco (para iPad e quiosque)',
+      focusModeHint: 'Sai do ByteBox e mostra apenas o TrainCells no seu próprio endereço. Bom para um iPad bloqueado numa única aplicação.',
+    },
     tools: {
       'png-till-svg': { name: 'Imagem para vetor', description: 'Transforme uma imagem para a poder ampliar à vontade sem ficar desfocada.', hint: 'Uma imagem normal é feita de quadradinhos e fica granulada quando se amplia. Um vetor é feito de linhas e mantém-se nítido em qualquer tamanho. Necessário se a imagem for cortada, gravada ou impressa em grande.' },
       'fargpalett': { name: 'Paleta de cores', description: 'Junte as cores que quer usar no seu projeto e copie os códigos.', hint: 'Cada cor tem um código, por exemplo #3b82f6. É esse código que escreve noutros programas para obter exatamente a mesma cor.' },
@@ -2515,7 +3376,7 @@ export const translations: Record<string, Translation> = {
       'ljudklipp': { name: 'Cortar áudio', description: 'Encurte uma gravação ou retire apenas a parte que quer.', hint: 'Escolha onde o excerto começa e acaba. Recebe-o como ficheiro WAV.' },
       'padgrid': { name: 'PadGrid', description: 'Componha música clicando numa grelha. Lance ciclos e sobreponha sons.', hint: 'Cada quadrado é um ciclo que se repete. Clique noutro quadrado da mesma coluna para trocar de ciclo. Da primeira vez, a ferramenta mostra como funciona.' },
       'ascii-konst': { name: 'Imagem feita de letras', description: 'Transforme uma fotografia numa imagem construída com caracteres e letras.', hint: 'Chama-se arte ASCII, e era assim que os computadores desenhavam antes de conseguirem mostrar fotografias verdadeiras.' },
-      'skarfilsgenerator': { name: 'Ficheiro de corte para laser', description: 'Desenhe as linhas por onde a máquina deve cortar e descarregue um ficheiro que ela perceba.', hint: 'Carregue uma imagem, desenhe as linhas de corte à volta e exporte como SVG com as medidas certas em milímetros.' },
+      'skarfilsgenerator': { name: 'Ficheiro de corte para laser', description: 'Desenhe as linhas por onde a máquina deve cortar e descarregue um ficheiro que ela perceba.', hint: 'Carregue a imagem a gravar e desenhe onde o laser deve cortar. Escolha a largura da peça e o ficheiro fica com a medida certa.' },
       'pdf-verktyg': { name: 'Ferramentas PDF', description: 'Junte vários ficheiros PDF, assine um documento ou preencha um formulário.', hint: 'Três tarefas comuns num só sítio. Desenha a sua assinatura diretamente no ecrã.' },
       'ocr': { name: 'Texto a partir de uma imagem', description: 'Fotografe uma página ou faça uma captura. A ferramenta lê o texto para o poder copiar.', hint: 'Funciona melhor com texto impresso, direito e focado. A letra à mão raramente sai bem.' },
       'traincells': { name: 'TrainCells', description: 'Construa o seu próprio jogo. Desenhe personagens, monte níveis e jogue logo a seguir.', hint: 'Desenha tudo você mesmo, quadrado a quadrado. O jogo pode ser guardado e partilhado.' },

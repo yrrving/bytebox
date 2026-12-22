@@ -4,7 +4,9 @@ import { useLanguage } from '../../context/LanguageContext'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
 import { useObjectUrls } from '../../hooks/useObjectUrls'
+import type { Translation } from '../../data/translations'
 import { GRANSER, kontrolleraStorlek, filfelText } from '../../utils/filstorlek'
 
 function formatSize(bytes: number): string {
@@ -21,11 +23,11 @@ function formatDuration(seconds: number): string {
 
 type OutputFormat = 'wav' | 'webm-audio' | 'webm-video' | 'mp3-extract'
 
-const OUTPUT_OPTIONS: { value: OutputFormat; label: string; type: 'audio' | 'video' }[] = [
-  { value: 'wav', label: 'WAV (okomprimerat ljud)', type: 'audio' },
-  { value: 'webm-audio', label: 'WebM (Opus ljud)', type: 'audio' },
-  { value: 'webm-video', label: 'WebM (VP8 video)', type: 'video' },
-  { value: 'mp3-extract', label: 'Extrahera ljud (WebM)', type: 'audio' },
+const OUTPUT_OPTIONS: { value: OutputFormat; label: keyof Translation['mediaConverter']; type: 'audio' | 'video' }[] = [
+  { value: 'wav', label: 'formatWav', type: 'audio' },
+  { value: 'webm-audio', label: 'formatWebmAudio', type: 'audio' },
+  { value: 'webm-video', label: 'formatWebmVideo', type: 'video' },
+  { value: 'mp3-extract', label: 'formatExtract', type: 'audio' },
 ]
 
 function audioBufferToWav(buffer: AudioBuffer): ArrayBuffer {
@@ -70,6 +72,7 @@ function audioBufferToWav(buffer: AudioBuffer): ArrayBuffer {
 
 export default function MediaConverter() {
   const { t } = useLanguage()
+  const mc = t.mediaConverter
   const { createUrl } = useObjectUrls()
 
   const [file, setFile] = useState<File | null>(null)
@@ -120,12 +123,12 @@ export default function MediaConverter() {
 
   const convertToWebmAudio = async (): Promise<Blob> => {
     if (!file) throw new Error('No file')
-    setProgress('Dekodar ljud...')
+    setProgress(mc.decoding)
     const audioCtx = new AudioContext()
     const arrayBuffer = await file.arrayBuffer()
     const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer)
 
-    setProgress('Kodar till WebM...')
+    setProgress(mc.converting)
     const source = audioCtx.createBufferSource()
     source.buffer = audioBuffer
     const dest = audioCtx.createMediaStreamDestination()
@@ -156,7 +159,7 @@ export default function MediaConverter() {
 
   const convertVideoToWebm = async (): Promise<Blob> => {
     if (!file) throw new Error('No file')
-    setProgress('Laddar video...')
+    setProgress(mc.loadingVideo)
     const video = document.createElement('video')
     video.src = createUrl(file)
     video.muted = true
@@ -174,7 +177,7 @@ export default function MediaConverter() {
       if (!video.ended && !video.paused) requestAnimationFrame(drawFrame)
     }
 
-    setProgress('Konverterar video...')
+    setProgress(mc.converting)
     const stream = canvas.captureStream(30)
 
     // Add audio track if the video has one
@@ -226,7 +229,7 @@ export default function MediaConverter() {
     setConverting(true)
     setError('')
     setResult(null)
-    setProgress('Startar konvertering...')
+    setProgress(mc.converting)
 
     try {
       let blob: Blob
@@ -250,7 +253,7 @@ export default function MediaConverter() {
           ext = 'webm'
           break
         default:
-          throw new Error('Okänt format')
+          throw new Error('Unknown format')
       }
 
       const baseName = file.name.replace(/\.[^.]+$/, '')
@@ -259,8 +262,8 @@ export default function MediaConverter() {
         size: blob.size,
         name: `${baseName}.${ext}`,
       })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Konverteringen misslyckades')
+    } catch {
+      setError(mc.errorFailed)
     } finally {
       setConverting(false)
       setProgress('')
@@ -292,20 +295,20 @@ export default function MediaConverter() {
           {/* File info */}
           <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3">
-              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">Fil</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">{mc.file}</span>
               <span className="text-sm font-medium text-gray-900 dark:text-white truncate max-w-[60%]">{file.name}</span>
             </div>
             <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700 hc:border-gray-600">
-              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">Format</span>
-              <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">{fileInfo.type || 'Okänt'}</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">{mc.format}</span>
+              <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">{fileInfo.type || mc.unknown}</span>
             </div>
             <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700 hc:border-gray-600">
-              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">Storlek</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">{mc.size}</span>
               <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">{formatSize(file.size)}</span>
             </div>
             {fileInfo.duration > 0 && (
               <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700 hc:border-gray-600">
-                <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">Längd</span>
+                <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">{mc.length}</span>
                 <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">{formatDuration(fileInfo.duration)}</span>
               </div>
             )}
@@ -313,8 +316,8 @@ export default function MediaConverter() {
 
           {/* Output format */}
           <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-4 space-y-3">
-            <label className="block text-sm font-medium text-gray-900 dark:text-white">Konvertera till</label>
-            <div className="space-y-2">
+            <p id="konvertera-till" className="block text-sm font-medium text-gray-900 dark:text-white">{mc.convertTo}</p>
+            <div role="radiogroup" aria-labelledby="konvertera-till" className="space-y-2">
               {availableFormats.map((fmt) => (
                 <label
                   key={fmt.value}
@@ -332,7 +335,7 @@ export default function MediaConverter() {
                     onChange={() => setOutputFormat(fmt.value)}
                     className="accent-blue-600"
                   />
-                  <span className="text-sm text-gray-900 dark:text-white hc:text-white">{fmt.label}</span>
+                  <span className="text-sm text-gray-900 dark:text-white hc:text-white">{mc[fmt.label]}</span>
                 </label>
               ))}
             </div>
@@ -347,26 +350,22 @@ export default function MediaConverter() {
             {converting ? (
               <>
                 <RefreshCw className="h-4 w-4 animate-spin" />
-                {progress || 'Konverterar...'}
+                {progress || mc.converting}
               </>
             ) : (
-              'Konvertera'
+              mc.convert
             )}
           </button>
 
           {/* Error */}
-          {error && (
-            <div className="rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400">
-              {error}
-            </div>
-          )}
+          <ErrorNotice message={error} />
 
           {/* Result */}
           {result && (
             <div className="rounded-xl border border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-900/20 hc:bg-black hc:border-white p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-green-800 dark:text-green-300 hc:text-white">
-                  Konvertering klar
+                  {mc.done}
                 </span>
                 <span className="text-xs text-green-600 dark:text-green-400 font-mono">{formatSize(result.size)}</span>
               </div>
@@ -383,7 +382,7 @@ export default function MediaConverter() {
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700"
               >
                 <Download className="h-4 w-4" />
-                Ladda ner {result.name}
+                {mc.download.replace('{namn}', () => result.name)}
               </button>
             </div>
           )}
@@ -391,7 +390,7 @@ export default function MediaConverter() {
       )}
 
       <p className="text-xs text-gray-600 dark:text-gray-300 hc:text-gray-200 text-center">
-        Konvertering sker lokalt i webbl&auml;saren. Inga filer skickas till n&aring;gon server.
+        {t.common.filePrivacy}
       </p>
     </div>
   )

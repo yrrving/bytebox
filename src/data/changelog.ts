@@ -10,6 +10,108 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.0',
+    date: '2026-12-22',
+    title: {
+      sv: 'Lugnare startsida och skärfiler i rätt storlek',
+      en: 'A calmer start page and cut files in the right size',
+      es: 'Una portada más tranquila y archivos de corte con la medida correcta',
+      fr: 'Une page d’accueil plus calme et des fichiers de découpe à la bonne taille',
+      de: 'Eine ruhigere Startseite und Schnittdateien in der richtigen Größe',
+      pt: 'Uma página inicial mais calma e ficheiros de corte na medida certa',
+    },
+    changes: [
+      {
+        type: 'changed',
+        text: {
+          sv: 'Skärfil till laser är ombyggt. Lägg in bilden som ska graveras, rita där lasern ska skära och skriv hur bred biten ska bli. Former som överlappar blir en, och en form inuti en annan blir ett hål.',
+          en: 'The laser cut file tool is rebuilt. Load the image to engrave, draw where the laser should cut and enter how wide the piece should be. Overlapping shapes become one, and a shape inside another becomes a hole.',
+          es: 'La herramienta de corte láser es nueva. Carga la imagen que quieres grabar, dibuja por dónde debe cortar el láser y escribe el ancho de la pieza. Las formas que se solapan se unen, y una forma dentro de otra es un agujero.',
+          fr: 'L’outil de découpe laser est refait. Chargez l’image à graver, dessinez là où le laser doit couper et indiquez la largeur de la pièce. Les formes qui se chevauchent n’en font qu’une, et une forme dans une autre devient un trou.',
+          de: 'Das Werkzeug für Laser-Schnittdateien ist neu gebaut. Bild zum Gravieren laden, Schnittlinien zeichnen und die Breite des Stücks eingeben. Formen, die sich überlappen, werden eine, und eine Form in einer anderen wird ein Loch.',
+          pt: 'A ferramenta de corte a laser foi refeita. Carregue a imagem a gravar, desenhe onde o laser deve cortar e escreva a largura da peça. As formas que se sobrepõem ficam uma só, e uma forma dentro de outra é um furo.',
+        },
+      },
+      {
+        type: 'fixed',
+        text: {
+          sv: 'Skärfiler fick olika storlek på olika skärmar. Nu blir biten alltid så bred som du skriver.',
+          en: 'Cut files came out in different sizes on different screens. Now the piece is always as wide as you enter.',
+          es: 'Los archivos de corte tenían tamaños distintos según la pantalla. Ahora la pieza siempre tiene el ancho que escribes.',
+          fr: 'Les fichiers de découpe changeaient de taille selon l’écran. Maintenant, la pièce a toujours la largeur indiquée.',
+          de: 'Schnittdateien wurden je nach Bildschirm unterschiedlich groß. Jetzt ist das Stück immer so breit wie eingegeben.',
+          pt: 'Os ficheiros de corte saíam com tamanhos diferentes conforme o ecrã. Agora a peça tem sempre a largura que escreve.',
+        },
+      },
+      {
+        type: 'changed',
+        text: {
+          sv: 'Startsidan är nästan hälften så lång. Fyra filter har blivit ett sökfält och en rad: "Jag har en bild".',
+          en: 'The start page is almost half as long. Four filters became one search field and one line: "I have an image".',
+          es: 'La portada es casi la mitad de larga. Cuatro filtros son ahora un buscador y una línea: "Tengo una imagen".',
+          fr: 'La page d’accueil est presque deux fois plus courte. Quatre filtres sont devenus un champ de recherche et une ligne : « J’ai une image ».',
+          de: 'Die Startseite ist fast halb so lang. Aus vier Filtern wurden ein Suchfeld und eine Zeile: „Ich habe ein Bild“.',
+          pt: 'A página inicial tem quase metade do tamanho. Quatro filtros viraram um campo de busca e uma linha: "Eu tenho uma imagem".',
+        },
+      },
+      {
+        type: 'changed',
+        text: {
+          sv: 'Behöver ett verktyg större skärm än den du har står det vid verktyget. Annars står det ingenting.',
+          en: 'If a tool needs a bigger screen than yours, it says so next to the tool. Otherwise it says nothing.',
+          es: 'Si una herramienta necesita una pantalla más grande que la tuya, lo dice a su lado. Si no, no dice nada.',
+          fr: 'Si un outil demande un écran plus grand que le tien, c’est écrit à côté. Sinon, rien n’est affiché.',
+          de: 'Braucht ein Werkzeug einen größeren Bildschirm als deinen, steht es daneben. Sonst steht dort nichts.',
+          pt: 'Se uma ferramenta precisa de uma tela maior que a sua, isso aparece ao lado dela. Senão, não aparece nada.',
+        },
+      },
+      {
+        type: 'fixed',
+        text: {
+          sv: 'Rensa dolt i bilder sa att vissa bilder var rena fast de inte gick att läsa av, till exempel WebP. Nu säger verktyget att det inte vet. Rena PNG-bilder ger inte längre falskt larm.',
+          en: 'The tool that removes hidden data said some images were clean although it could not read them, such as WebP. Now it says that it doesn’t know. Clean PNG images no longer give a false alarm.',
+          es: 'La herramienta que borra datos ocultos decía que algunas imágenes estaban limpias aunque no podía leerlas, como WebP. Ahora dice que no lo sabe. Las imágenes PNG limpias ya no dan una falsa alarma.',
+          fr: 'L’outil qui efface les données cachées disait que certaines images étaient propres alors qu’il ne pouvait pas les lire, comme les WebP. Maintenant, il dit qu’il ne sait pas. Les images PNG propres ne donnent plus de fausse alerte.',
+          de: 'Das Werkzeug für versteckte Daten nannte manche Bilder sauber, obwohl es sie nicht lesen konnte, zum Beispiel WebP. Jetzt sagt es, dass es das nicht weiß. Saubere PNG-Bilder lösen keinen Fehlalarm mehr aus.',
+          pt: 'A ferramenta que apaga dados escondidos dizia que algumas imagens estavam limpas mesmo sem conseguir lê-las, como WebP. Agora ela diz que não sabe. Imagens PNG limpas não dão mais alarme falso.',
+        },
+      },
+      {
+        type: 'fixed',
+        text: {
+          sv: 'Fyra bildverktyg teg när en bild inte gick att öppna. Nu säger de till.',
+          en: 'Four image tools said nothing when an image could not be opened. Now they tell you.',
+          es: 'Cuatro herramientas de imagen no decían nada cuando una imagen no se podía abrir. Ahora avisan.',
+          fr: 'Quatre outils d’image ne disaient rien quand une image ne pouvait pas s’ouvrir. Maintenant, ils préviennent.',
+          de: 'Vier Bildwerkzeuge schwiegen, wenn sich ein Bild nicht öffnen ließ. Jetzt sagen sie Bescheid.',
+          pt: 'Quatro ferramentas de imagem não diziam nada quando uma imagem não abria. Agora elas avisam.',
+        },
+      },
+      {
+        type: 'fixed',
+        text: {
+          sv: 'Nio verktyg hade text som bara fanns på svenska, bland annat Undertexter, Klipp ljud och Video till GIF. Nu följer de språket du valt.',
+          en: 'Nine tools had text that only existed in Swedish, such as Subtitles, Trim audio and Video to GIF. Now they follow the language you chose.',
+          es: 'Nueve herramientas tenían textos solo en sueco, por ejemplo Subtítulos, Recortar audio y Vídeo a GIF. Ahora siguen el idioma que elegiste.',
+          fr: 'Neuf outils avaient des textes seulement en suédois, par exemple les sous-titres, la coupe du son et la vidéo en GIF. Maintenant, ils suivent la langue choisie.',
+          de: 'Neun Werkzeuge hatten Texte nur auf Schwedisch, zum Beispiel Untertitel, Audio schneiden und Video zu GIF. Jetzt folgen sie der gewählten Sprache.',
+          pt: 'Nove ferramentas tinham textos só em sueco, como Legendas, Cortar áudio e Vídeo para GIF. Agora seguem o idioma escolhido.',
+        },
+      },
+      {
+        type: 'fixed',
+        text: {
+          sv: '"Mer svart" och "Mer vitt" i Bild till vektor stod på fel sida om reglaget.',
+          en: '"More black" and "More white" in Image to vector were on the wrong sides of the slider.',
+          es: '"Más negro" y "Más blanco" en Imagen a vector estaban en los lados equivocados del control.',
+          fr: '« Plus de noir » et « Plus de blanc » dans l’outil de vectorisation étaient du mauvais côté du curseur.',
+          de: '„Mehr Schwarz“ und „Mehr Weiß“ bei Bild zu Vektor standen auf der falschen Seite des Reglers.',
+          pt: '"Mais preto" e "Mais branco" em Imagem para vetor estavam nos lados errados do controlo.',
+        },
+      },
+    ],
+  },
+  {
     version: '1.7.1',
     date: '2026-11-24',
     title: {

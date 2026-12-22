@@ -1,408 +1,295 @@
-import { useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react'
-import { Download, Square, Circle, Pencil, Undo2, Trash2, Hand } from 'lucide-react'
+import { useState, useRef, useEffect, useMemo } from 'react'
+import { Download, Square, Circle, Pencil, Undo2, Trash2, Hand, Plus, Minus, ImageUp } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
+import { loadImageFromFile } from '../../utils/image'
+import { filfelText } from '../../utils/filstorlek'
 import { downloadBlob } from '../../utils/download'
+import {
+  YTA,
+  antalBitar,
+  flytta,
+  gränser,
+  kant,
+  skala,
+  skärfilSvg,
+  skärlinjer,
+  träffar,
+  ärStorNog,
+  type Form,
+  type Punkt,
+  type Ruta,
+} from '../../utils/skarfil'
 
-type Shape =
-  | { type: 'rect'; x: number; y: number; w: number; h: number; rx: number }
-  | { type: 'circle'; cx: number; cy: number; rx: number; ry: number }
-  | { type: 'freehand'; points: { x: number; y: number }[] }
+type Verktyg = 'rect' | 'circle' | 'freehand' | 'move'
 
-type Tool = 'rect' | 'circle' | 'freehand' | 'move'
+/** Ritytans upplösning. Högre än YTA så att linjerna är skarpa på täta skärmar. */
+const PIXLAR = 1600
+/** Så stor del av ytan bilden får, så att det finns plats att rita runt den. */
+const BILDDEL = 0.55
+const MAX_BILDSIDA = 3000
+const MM = { min: 5, max: 1000 }
 
-interface ImageRect { x: number; y: number; w: number; h: number }
-
-const CORNER_RADIUS = 20
-// CSS standard: 96px = 1 inch = 25.4mm
-const PX_PER_MM = 96 / 25.4
-
-const binarizeImage = (dataUrl: string): Promise<string> =>
-  new Promise((resolve) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = img.width
-      canvas.height = img.height
-      const ctx = canvas.getContext('2d')!
-      ctx.drawImage(img, 0, 0)
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
-      const d = imageData.data
-      for (let i = 0; i < d.length; i += 4) {
-        const alpha = d[i + 3] / 255
-        const r = d[i] * alpha + 255 * (1 - alpha)
-        const g = d[i + 1] * alpha + 255 * (1 - alpha)
-        const b = d[i + 2] * alpha + 255 * (1 - alpha)
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b
-        const v = lum < 128 ? 0 : 255
-        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255
-      }
-      ctx.putImageData(imageData, 0, 0)
-      resolve(canvas.toDataURL())
-    }
-    img.src = dataUrl
-  })
-
-const hitTest = (pos: { x: number; y: number }, shape: Shape): boolean => {
-  if (shape.type === 'rect') {
-    return pos.x >= shape.x && pos.x <= shape.x + shape.w &&
-           pos.y >= shape.y && pos.y <= shape.y + shape.h
-  } else if (shape.type === 'circle') {
-    const dx = (pos.x - shape.cx) / (shape.rx || 1)
-    const dy = (pos.y - shape.cy) / (shape.ry || 1)
-    return dx * dx + dy * dy <= 1
-  } else if (shape.type === 'freehand' && shape.points.length > 0) {
-    const xs = shape.points.map((p) => p.x)
-    const ys = shape.points.map((p) => p.y)
-    return pos.x >= Math.min(...xs) && pos.x <= Math.max(...xs) &&
-           pos.y >= Math.min(...ys) && pos.y <= Math.max(...ys)
+/** Gör bilden svartvit: en laser graverar eller låter bli. */
+function gravyrbild(img: HTMLImageElement, tröskel: number): HTMLCanvasElement {
+  const krymp = Math.min(1, MAX_BILDSIDA / Math.max(img.width, img.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(img.width * krymp))
+  canvas.height = Math.max(1, Math.round(img.height * krymp))
+  const ctx = canvas.getContext('2d')!
+  // Genomskinligt räknas som vitt.
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+  const bild = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const d = bild.data
+  for (let i = 0; i < d.length; i += 4) {
+    const ljus = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
+    d[i] = d[i + 1] = d[i + 2] = ljus < tröskel ? 0 : 255
   }
-  return false
+  ctx.putImageData(bild, 0, 0)
+  return canvas
 }
 
+function placera(img: HTMLImageElement): Ruta {
+  const s = (YTA * BILDDEL) / Math.max(img.width, img.height)
+  const [w, h] = [img.width * s, img.height * s]
+  return { x: (YTA - w) / 2, y: (YTA - h) / 2, w, h }
+}
+
+function följ(ctx: CanvasRenderingContext2D, linje: Punkt[], sluten = true) {
+  linje.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+  if (sluten) ctx.closePath()
+}
+
+const avrunda = (mm: number) => (mm < 10 ? mm.toFixed(1) : String(Math.round(mm)))
+
 export default function CutFileGenerator() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const ct = t.cutFileGenerator
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
-  const [imageDataUrl, setImageDataUrl] = useState('')
-  const [imageRect, setImageRect] = useState<ImageRect>({ x: 0, y: 0, w: 0, h: 0 })
-  const [tool, setTool] = useState<Tool>('rect')
-  const [shapes, setShapes] = useState<Shape[]>([])
-  const [drawing, setDrawing] = useState(false)
-  const [drawStart, setDrawStart] = useState({ x: 0, y: 0 })
-  const [currentShape, setCurrentShape] = useState<Shape | null>(null)
-  const [includeBackground, setIncludeBackground] = useState(false)
-  // Move tool state. Use refs to avoid stale closures during drag
-  const moveShapeIdxRef = useRef<number | null>(null)
-  const moveLastPosRef = useRef({ x: 0, y: 0 })
-  const strokeWidth = 2
+  const [fileName, setFileName] = useState('')
+  const [imageError, setImageError] = useState('')
+  const [tröskel, setTröskel] = useState(128)
+  const [tool, setTool] = useState<Verktyg>('rect')
+  const [bort, setBort] = useState(false)
+  const [former, setFormer] = useState<Form[]>([])
+  const [historik, setHistorik] = useState<Form[][]>([])
+  const [ritas, setRitas] = useState<Form | null>(null)
+  const [vald, setVald] = useState<number | null>(null)
+  const [breddText, setBreddText] = useState('50')
+  const dragRef = useRef<{ start: Punkt; senast: Punkt; före: Form[] } | null>(null)
 
-  const getCanvasCoords = useCallback((clientX: number, clientY: number) => {
-    const canvas = canvasRef.current
-    if (!canvas) return { x: 0, y: 0 }
-    const rect = canvas.getBoundingClientRect()
-    const scaleX = canvas.width / rect.width
-    const scaleY = canvas.height / rect.height
-    return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY,
-    }
-  }, [])
+  const bredd = Number(breddText.replace(',', '.'))
+  const breddOk = bredd >= MM.min && bredd <= MM.max
 
-  const fitImageToCanvas = useCallback((img: HTMLImageElement, canvasW: number, canvasH: number): ImageRect => {
-    const maxW = canvasW * 0.55
-    const maxH = canvasH * 0.55
-    const scale = Math.min(maxW / img.width, maxH / img.height, 1)
-    const w = img.width * scale
-    const h = img.height * scale
-    return {
-      x: (canvasW - w) / 2,
-      y: (canvasH - h) / 2,
-      w,
-      h,
-    }
-  }, [])
+  const bildruta = useMemo(() => (image ? placera(image) : null), [image])
+  const gravyr = useMemo(() => (image ? gravyrbild(image, tröskel) : null), [image, tröskel])
 
-  const redrawCanvas = useCallback((img: HTMLImageElement, imgRect: ImageRect, allShapes: Shape[], active: Shape | null, sw: number) => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')!
+  // En frihandslinje är öppen medan man ritar och räknas först när man släpper.
+  const linjer = useMemo(
+    () => skärlinjer(ritas && ritas.typ !== 'frihand' ? [...former, ritas] : former),
+    [former, ritas],
+  )
+  const bit = gränser(linjer)
+  const mmPerEnhet = bit && breddOk ? bredd / bit.w : null
+  const aktiv = ritas ?? (vald !== null ? former[vald] : undefined)
+  const aktivRuta = aktiv ? gränser([kant(aktiv)]) : null
 
-    ctx.fillStyle = '#e5e7eb'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.drawImage(img, imgRect.x, imgRect.y, imgRect.w, imgRect.h)
-
-    const drawShape = (shape: Shape) => {
-      ctx.strokeStyle = '#ff0000'
-      ctx.lineWidth = sw
-      ctx.fillStyle = 'transparent'
-      ctx.beginPath()
-      if (shape.type === 'rect') {
-        if (shape.rx > 0) {
-          ctx.roundRect(shape.x, shape.y, shape.w, shape.h, shape.rx)
-        } else {
-          ctx.rect(shape.x, shape.y, shape.w, shape.h)
-        }
-      } else if (shape.type === 'circle') {
-        ctx.ellipse(shape.cx, shape.cy, Math.abs(shape.rx), Math.abs(shape.ry), 0, 0, Math.PI * 2)
-      } else if (shape.type === 'freehand' && shape.points.length > 1) {
-        ctx.moveTo(shape.points[0].x, shape.points[0].y)
-        for (let i = 1; i < shape.points.length; i++) {
-          ctx.lineTo(shape.points[i].x, shape.points[i].y)
-        }
-      }
-      ctx.stroke()
-    }
-
-    for (const shape of allShapes) drawShape(shape)
-    if (active) drawShape(active)
-  }, [])
-
-  const setupCanvas = useCallback((img: HTMLImageElement) => {
-    const canvas = canvasRef.current
-    const container = containerRef.current
-    if (!canvas || !container) return
-    const size = container.clientWidth
-    canvas.width = size
-    canvas.height = size
-    const rect = fitImageToCanvas(img, size, size)
-    setImageRect(rect)
-  }, [fitImageToCanvas])
-
-  useLayoutEffect(() => {
-    if (image) setupCanvas(image)
-  }, [image, setupCanvas])
+  const mått = (r: Ruta) => {
+    if (!mmPerEnhet) return ''
+    const tal = (n: number) => (language === 'en' ? avrunda(n * mmPerEnhet) : avrunda(n * mmPerEnhet).replace('.', ','))
+    return `${tal(r.w)} × ${tal(r.h)} mm`
+  }
 
   useEffect(() => {
-    if (image) redrawCanvas(image, imageRect, shapes, currentShape, strokeWidth)
-  }, [image, imageRect, shapes, currentShape, strokeWidth, redrawCanvas])
+    const ctx = canvasRef.current?.getContext('2d')
+    if (!ctx || !gravyr || !bildruta) return
+    ctx.setTransform(PIXLAR / YTA, 0, 0, PIXLAR / YTA, 0, 0)
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.fillStyle = '#cbd5e1'
+    ctx.fillRect(0, 0, YTA, YTA)
 
-  const handleImage = (file: File) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const dataUrl = reader.result as string
-      setImageDataUrl(dataUrl)
-      const img = new Image()
-      img.onload = () => {
-        setImage(img)
-        setShapes([])
-        setCurrentShape(null)
-      }
-      img.src = dataUrl
+    // Materialet som blir kvar är vitt, så att hål syns som hål.
+    ctx.beginPath()
+    linjer.forEach((l) => följ(ctx, l))
+    ctx.fillStyle = '#ffffff'
+    ctx.fill('evenodd')
+
+    ctx.globalCompositeOperation = 'multiply'
+    ctx.drawImage(gravyr, bildruta.x, bildruta.y, bildruta.w, bildruta.h)
+    ctx.globalCompositeOperation = 'source-over'
+
+    // Formerna var för sig, så att man ser vad man kan flytta.
+    ctx.setLineDash([8, 8])
+    ctx.lineWidth = 2
+    former.forEach((form, i) => {
+      if (tool !== 'move' && i !== vald) return
+      ctx.strokeStyle = i === vald ? '#1d4ed8' : '#64748b'
+      ctx.beginPath()
+      följ(ctx, kant(form))
+      ctx.stroke()
+    })
+    ctx.setLineDash([])
+
+    ctx.strokeStyle = '#ff0000'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    linjer.forEach((l) => följ(ctx, l))
+    if (ritas?.typ === 'frihand') följ(ctx, ritas.punkter, false)
+    ctx.stroke()
+  }, [gravyr, bildruta, linjer, former, ritas, tool, vald])
+
+  const handleImage = async (file: File) => {
+    setImageError('')
+    try {
+      const img = await loadImageFromFile(file)
+      setImage(img)
+      setFileName(file.name.replace(/\.[^.]+$/, ''))
+      setFormer([])
+      setHistorik([])
+      setVald(null)
+      setTröskel(128)
+    } catch (fel) {
+      setImageError(filfelText(fel, t.common))
     }
-    reader.readAsDataURL(file)
   }
 
-  const handlePointerDown = (clientX: number, clientY: number) => {
-    if (!image) return
-    const pos = getCanvasCoords(clientX, clientY)
+  const ändra = (nya: Form[], före = former) => {
+    setHistorik((h) => [...h, före])
+    setFormer(nya)
+  }
 
+  const plats = (e: React.PointerEvent<HTMLCanvasElement>): Punkt => {
+    const r = e.currentTarget.getBoundingClientRect()
+    return { x: ((e.clientX - r.left) / r.width) * YTA, y: ((e.clientY - r.top) / r.height) * YTA }
+  }
+
+  const ner = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary || e.button !== 0) return
+    const p = plats(e)
+    e.currentTarget.setPointerCapture(e.pointerId)
     if (tool === 'move') {
-      // Find topmost shape under pointer
-      for (let i = shapes.length - 1; i >= 0; i--) {
-        if (hitTest(pos, shapes[i])) {
-          moveShapeIdxRef.current = i
-          moveLastPosRef.current = pos
-          setDrawing(true)
-          return
-        }
+      // Ligger flera på varandra tar man den minsta, annars nås aldrig hålen.
+      const storlek = (form: Form) => {
+        const g = gränser([kant(form)])
+        return g ? g.w * g.h : 0
       }
+      const [i = -1] = former
+        .map((_, index) => index)
+        .filter((index) => träffar(former[index], p))
+        .sort((x, y) => storlek(former[x]) - storlek(former[y]))
+      setVald(i === -1 ? null : i)
+      dragRef.current = i === -1 ? null : { start: p, senast: p, före: former }
       return
     }
+    setVald(null)
+    dragRef.current = { start: p, senast: p, före: former }
+    if (tool === 'freehand') setRitas({ typ: 'frihand', punkter: [p], bort })
+  }
 
-    setDrawing(true)
-    setDrawStart(pos)
-    if (tool === 'freehand') {
-      setCurrentShape({ type: 'freehand', points: [pos] })
-    } else if (tool === 'rect') {
-      setCurrentShape({ type: 'rect', x: pos.x, y: pos.y, w: 0, h: 0, rx: CORNER_RADIUS })
+  const drag = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const d = dragRef.current
+    if (!d || !e.isPrimary) return
+    const p = plats(e)
+    if (tool === 'move') {
+      const [dx, dy] = [p.x - d.senast.x, p.y - d.senast.y]
+      setFormer((alla) => alla.map((form, i) => (i === vald ? flytta(form, dx, dy) : form)))
+    } else if (tool === 'freehand') {
+      setRitas((f) => (f?.typ === 'frihand' ? { ...f, punkter: [...f.punkter, p] } : f))
     } else {
-      setCurrentShape({ type: 'circle', cx: pos.x, cy: pos.y, rx: 0, ry: 0 })
+      setRitas({
+        typ: tool === 'rect' ? 'rektangel' : 'cirkel',
+        x: Math.min(d.start.x, p.x),
+        y: Math.min(d.start.y, p.y),
+        w: Math.abs(p.x - d.start.x),
+        h: Math.abs(p.y - d.start.y),
+        bort,
+      })
     }
+    d.senast = p
   }
 
-  const handlePointerMove = (clientX: number, clientY: number) => {
-    if (!drawing || !image) return
-    const pos = getCanvasCoords(clientX, clientY)
-
+  const upp = () => {
+    const d = dragRef.current
+    dragRef.current = null
     if (tool === 'move') {
-      const idx = moveShapeIdxRef.current
-      if (idx === null) return
-      const dx = pos.x - moveLastPosRef.current.x
-      const dy = pos.y - moveLastPosRef.current.y
-      moveLastPosRef.current = pos
-      setShapes((prev) => prev.map((shape, i) => {
-        if (i !== idx) return shape
-        if (shape.type === 'rect') return { ...shape, x: shape.x + dx, y: shape.y + dy }
-        if (shape.type === 'circle') return { ...shape, cx: shape.cx + dx, cy: shape.cy + dy }
-        return { ...shape, points: shape.points.map((p) => ({ x: p.x + dx, y: p.y + dy })) }
-      }))
+      if (d && (d.senast.x !== d.start.x || d.senast.y !== d.start.y)) ändra(former, d.före)
       return
     }
-
-    if (tool === 'freehand') {
-      setCurrentShape((prev) => {
-        if (!prev || prev.type !== 'freehand') return prev
-        return { ...prev, points: [...prev.points, pos] }
-      })
-    } else if (tool === 'rect') {
-      setCurrentShape({
-        type: 'rect',
-        x: Math.min(drawStart.x, pos.x),
-        y: Math.min(drawStart.y, pos.y),
-        w: Math.abs(pos.x - drawStart.x),
-        h: Math.abs(pos.y - drawStart.y),
-        rx: CORNER_RADIUS,
-      })
-    } else {
-      const rx = Math.abs(pos.x - drawStart.x) / 2
-      const ry = Math.abs(pos.y - drawStart.y) / 2
-      setCurrentShape({
-        type: 'circle',
-        cx: (drawStart.x + pos.x) / 2,
-        cy: (drawStart.y + pos.y) / 2,
-        rx,
-        ry,
-      })
+    if (d && ritas && ärStorNog(ritas)) {
+      ändra([...former, ritas])
+      setVald(former.length)
     }
+    setRitas(null)
   }
 
-  const handlePointerUp = () => {
-    if (tool === 'move') {
-      moveShapeIdxRef.current = null
-      setDrawing(false)
+  // Allt utom frihand går att göra med tangentbordet.
+  const tangent = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Enter' && (tool === 'rect' || tool === 'circle')) {
+      e.preventDefault()
+      const sida = former.length === 0 ? YTA * 0.7 : YTA * 0.1
+      const start = (YTA - sida) / 2
+      ändra([...former, { typ: tool === 'rect' ? 'rektangel' : 'cirkel', x: start, y: start, w: sida, h: sida, bort }])
+      setVald(former.length)
       return
     }
-
-    if (!drawing || !currentShape) {
-      setDrawing(false)
-      return
+    if (vald === null || !former[vald]) return
+    const steg = e.shiftKey ? 2 : 10
+    const nya: Record<string, () => Form> = {
+      ArrowLeft: () => flytta(former[vald], -steg, 0),
+      ArrowRight: () => flytta(former[vald], steg, 0),
+      ArrowUp: () => flytta(former[vald], 0, -steg),
+      ArrowDown: () => flytta(former[vald], 0, steg),
+      '+': () => skala(former[vald], 1.05),
+      '-': () => skala(former[vald], 1 / 1.05),
     }
-    setDrawing(false)
-
-    let valid = false
-    if (currentShape.type === 'rect') valid = currentShape.w > 2 && currentShape.h > 2
-    else if (currentShape.type === 'circle') valid = currentShape.rx > 2 && currentShape.ry > 2
-    else if (currentShape.type === 'freehand') valid = currentShape.points.length > 3
-
-    if (valid) {
-      if (currentShape.type === 'freehand' && currentShape.points.length > 100) {
-        const step = Math.ceil(currentShape.points.length / 100)
-        const simplified = currentShape.points.filter((_, i) => i % step === 0 || i === currentShape.points.length - 1)
-        setShapes((prev) => [...prev, { ...currentShape, points: simplified }])
-      } else {
-        setShapes((prev) => [...prev, currentShape])
-      }
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault()
+      ändra(former.filter((_, i) => i !== vald))
+      setVald(null)
+    } else if (nya[e.key]) {
+      e.preventDefault()
+      const ny = nya[e.key]()
+      if (ärStorNog(ny)) ändra(former.map((form, i) => (i === vald ? ny : form)))
     }
-    setCurrentShape(null)
-  }
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => handlePointerDown(e.clientX, e.clientY)
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => handlePointerMove(e.clientX, e.clientY)
-  const handleMouseUp = () => handlePointerUp()
-
-  const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    e.preventDefault()
-    handlePointerDown(e.touches[0].clientX, e.touches[0].clientY)
-  }
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    e.preventDefault()
-    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY)
-  }
-
-  const handleTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    e.preventDefault()
-    handlePointerUp()
   }
 
   const undo = () => {
-    setShapes((prev) => prev.slice(0, -1))
+    const förra = historik.at(-1)
+    if (!förra) return
+    setFormer(förra)
+    setHistorik((h) => h.slice(0, -1))
+    setVald(null)
   }
 
   const clearAll = () => {
-    setShapes([])
+    ändra([])
+    setVald(null)
   }
 
-  const exportSvg = async () => {
-    if (!image) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    let ox: number, oy: number, w: number, h: number
-
-    if (includeBackground) {
-      ox = 0
-      oy = 0
-      w = canvas.width
-      h = canvas.height
-    } else {
-      let minX = imageRect.x
-      let minY = imageRect.y
-      let maxX = imageRect.x + imageRect.w
-      let maxY = imageRect.y + imageRect.h
-
-      for (const shape of shapes) {
-        if (shape.type === 'rect') {
-          minX = Math.min(minX, shape.x)
-          minY = Math.min(minY, shape.y)
-          maxX = Math.max(maxX, shape.x + shape.w)
-          maxY = Math.max(maxY, shape.y + shape.h)
-        } else if (shape.type === 'circle') {
-          minX = Math.min(minX, shape.cx - shape.rx)
-          minY = Math.min(minY, shape.cy - shape.ry)
-          maxX = Math.max(maxX, shape.cx + shape.rx)
-          maxY = Math.max(maxY, shape.cy + shape.ry)
-        } else if (shape.type === 'freehand') {
-          for (const p of shape.points) {
-            minX = Math.min(minX, p.x)
-            minY = Math.min(minY, p.y)
-            maxX = Math.max(maxX, p.x)
-            maxY = Math.max(maxY, p.y)
-          }
-        }
-      }
-
-      const pad = strokeWidth
-      minX -= pad
-      minY -= pad
-      maxX += pad
-      maxY += pad
-
-      ox = minX
-      oy = minY
-      w = maxX - minX
-      h = maxY - minY
-    }
-
-    const finalDataUrl = await binarizeImage(imageDataUrl)
-
-    // Convert pixel dimensions to mm (96dpi standard)
-    const widthMm = (w / PX_PER_MM).toFixed(2)
-    const heightMm = (h / PX_PER_MM).toFixed(2)
-
-    const shapeSvg = shapes.map((shape) => {
-      if (shape.type === 'rect') {
-        return `    <rect x="${shape.x - ox}" y="${shape.y - oy}" width="${shape.w}" height="${shape.h}" rx="${shape.rx}" fill="none" stroke="red" stroke-width="${strokeWidth}"/>`
-      } else if (shape.type === 'circle') {
-        return `    <ellipse cx="${shape.cx - ox}" cy="${shape.cy - oy}" rx="${shape.rx}" ry="${shape.ry}" fill="none" stroke="red" stroke-width="${strokeWidth}"/>`
-      } else if (shape.type === 'freehand' && shape.points.length > 1) {
-        const d = shape.points.map((p, i) => `${i === 0 ? 'M' : 'L'}${(p.x - ox).toFixed(1)},${(p.y - oy).toFixed(1)}`).join(' ')
-        return `    <path d="${d}" fill="none" stroke="red" stroke-width="${strokeWidth}"/>`
-      }
-      return ''
-    }).filter(Boolean).join('\n')
-
-    const imgX = imageRect.x - ox
-    const imgY = imageRect.y - oy
-
-    // width/height in mm so laser software gets correct physical dimensions
-    // viewBox keeps internal pixel coordinates intact
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthMm}mm" height="${heightMm}mm" viewBox="0 0 ${w} ${h}">
-  <g>
-    <image href="${finalDataUrl}" x="${imgX}" y="${imgY}" width="${imageRect.w}" height="${imageRect.h}"/>
-${shapeSvg}
-  </g>
-</svg>`
-
-    downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'cut-file.svg')
+  const exportSvg = () => {
+    if (!gravyr || !bildruta || !bit || !breddOk) return
+    const svg = skärfilSvg({ linjer, breddMm: bredd, bild: { ...bildruta, dataUrl: gravyr.toDataURL('image/png') } })
+    downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `${fileName || 'bytebox'}-laser.svg`)
   }
 
-  const toolList: { id: Tool; icon: typeof Square; label: string }[] = [
-    { id: 'rect', icon: Square, label: ct?.rect || 'Rektangel' },
-    { id: 'circle', icon: Circle, label: ct?.circle || 'Cirkel' },
-    { id: 'freehand', icon: Pencil, label: ct?.freehand || 'Frihand' },
-    { id: 'move', icon: Hand, label: ct?.move || 'Flytta' },
+  const toolList: { id: Verktyg; icon: typeof Square; label: string }[] = [
+    { id: 'rect', icon: Square, label: ct.rect },
+    { id: 'circle', icon: Circle, label: ct.circle },
+    { id: 'freehand', icon: Pencil, label: ct.freehand },
+    { id: 'move', icon: Hand, label: ct.move },
   ]
 
-  const canvasCursor = tool === 'move'
-    ? (drawing ? 'cursor-grabbing' : 'cursor-grab')
-    : 'cursor-crosshair'
+  const knapp = 'flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors disabled:opacity-40'
+  const vanlig = `${knapp} border-gray-200 dark:border-gray-600 hc:border-gray-500 bg-white dark:bg-gray-700 hc:bg-gray-900 text-gray-700 dark:text-gray-200 hc:text-white hover:bg-gray-100 dark:hover:bg-gray-600`
+  const tryckt = `${knapp} border-transparent bg-blue-600 text-white hc:bg-white hc:text-black`
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-10">
@@ -416,96 +303,129 @@ ${shapeSvg}
           accept="image/*"
           formats="PNG, JPG, WebP"
           large
-          onFiles={([file]) => {
-            if (file?.type.startsWith('image/')) handleImage(file)
-          }}
+          onFiles={([file]) => handleImage(file)}
         />
       )}
 
+      <ErrorNotice message={imageError} />
+
       {image && (
         <>
-          {/* Toolbar */}
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-3">
-            {toolList.map(({ id, icon: Icon, label }) => (
-              <button
-                key={id}
-                onClick={() => setTool(id)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  tool === id
-                    ? 'bg-blue-600 text-white hc:bg-white hc:text-black'
-                    : 'bg-white dark:bg-gray-700 hc:bg-gray-900 text-gray-700 dark:text-gray-300 hc:text-white border border-gray-200 dark:border-gray-600 hc:border-gray-500 hover:bg-gray-100 dark:hover:bg-gray-600'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
+          <p id="skarfil-hjalp" className="text-base text-gray-800 dark:text-gray-100 hc:text-white">
+            {ct.help}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div role="group" aria-label={ct.shapes} className="flex flex-wrap gap-2">
+              {toolList.map(({ id, icon: Icon, label }) => (
+                <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)} className={tool === id ? tryckt : vanlig}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div role="group" aria-label={ct.shapeDoes} className="flex flex-wrap gap-2">
+              <button type="button" aria-pressed={!bort} disabled={tool === 'move'} onClick={() => setBort(false)} className={bort ? vanlig : tryckt}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {ct.add}
               </button>
-            ))}
-
-            <div className="mx-1 h-6 w-px bg-gray-300 dark:bg-gray-600" />
-
-            <button
-              onClick={undo}
-              disabled={shapes.length === 0}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium bg-white dark:bg-gray-700 hc:bg-gray-900 text-gray-700 dark:text-gray-300 hc:text-white border border-gray-200 dark:border-gray-600 hc:border-gray-500 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors disabled:opacity-40"
-            >
-              <Undo2 className="h-4 w-4" />
-              {ct?.undo || 'Ångra'}
-            </button>
-            <button
-              onClick={clearAll}
-              disabled={shapes.length === 0}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium bg-white dark:bg-gray-700 hc:bg-gray-900 text-gray-700 dark:text-gray-300 hc:text-white border border-gray-200 dark:border-gray-600 hc:border-gray-500 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors disabled:opacity-40"
-            >
-              <Trash2 className="h-4 w-4" />
-              {ct?.clearAll || 'Rensa alla'}
-            </button>
+              <button type="button" aria-pressed={bort} disabled={tool === 'move'} onClick={() => setBort(true)} className={bort ? tryckt : vanlig}>
+                <Minus className="h-4 w-4" aria-hidden="true" />
+                {ct.cutAway}
+              </button>
+            </div>
           </div>
 
-          {/* Canvas */}
-          <div ref={containerRef} className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white">
-            <canvas
-              ref={canvasRef}
-              className={`mx-auto block max-w-full ${canvasCursor}`}
-              style={{ touchAction: 'none' }}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onMouseLeave={handleMouseUp}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-            />
+          <canvas
+            ref={canvasRef}
+            width={PIXLAR}
+            height={PIXLAR}
+            tabIndex={0}
+            role="application"
+            aria-label={ct.canvas}
+            aria-describedby="skarfil-hjalp skarfil-tangenter"
+            className={`block aspect-square w-full touch-none rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-300 hc:focus-visible:outline-yellow-400 ${tool === 'move' ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'}`}
+            onPointerDown={ner}
+            onPointerMove={drag}
+            onPointerUp={upp}
+            onPointerCancel={upp}
+            onKeyDown={tangent}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-sm text-gray-700 dark:text-gray-200 hc:text-white">
+              {aktivRuta && mmPerEnhet && `${ct.shapeSize}: ${mått(aktivRuta)}`}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={undo} disabled={historik.length === 0} className={vanlig}>
+                <Undo2 className="h-4 w-4" aria-hidden="true" />
+                {ct.undo}
+              </button>
+              <button type="button" onClick={clearAll} disabled={former.length === 0} className={vanlig}>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                {ct.clearAll}
+              </button>
+              <button type="button" onClick={() => setImage(null)} className={vanlig}>
+                <ImageUp className="h-4 w-4" aria-hidden="true" />
+                {ct.changeImage}
+              </button>
+            </div>
           </div>
 
-          {/* Export */}
-          <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-4 space-y-4">
-            <button
-              type="button"
-              onClick={() => setIncludeBackground((v) => !v)}
-              className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-medium transition-colors border ${
-                includeBackground
-                  ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300'
-                  : 'bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hc:text-white hc:bg-gray-900 hc:border-gray-500'
-              }`}
-            >
-              <span>{ct?.includeBackground || 'Inkludera bakgrund'}</span>
-              <span className={`inline-flex items-center justify-center h-5 w-5 rounded text-xs font-bold ${
-                includeBackground
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-300'
-              }`}>
-                {includeBackground ? '✓' : ''}
-              </span>
-            </button>
-            <button
-              onClick={exportSvg}
-              disabled={shapes.length === 0}
-              className="w-full flex items-center justify-center gap-2 rounded-lg bg-green-600 hc:bg-white hc:text-black px-4 py-2.5 font-medium text-white transition-colors hover:bg-green-700 disabled:opacity-40"
-            >
-              <Download className="h-4 w-4" />
-              {ct?.exportSvg || 'Exportera SVG'}
-            </button>
+          <div className="grid gap-6 rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="skarfil-bredd" className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
+                {ct.width}
+              </label>
+              <input
+                id="skarfil-bredd"
+                type="text"
+                inputMode="decimal"
+                value={breddText}
+                onChange={(e) => setBreddText(e.target.value)}
+                aria-invalid={!breddOk}
+                aria-describedby="skarfil-matt"
+                className="min-h-11 w-32 rounded-lg border border-gray-400 dark:border-gray-500 hc:border-white bg-white dark:bg-gray-700 hc:bg-gray-900 px-3 text-base text-gray-900 dark:text-white"
+              />
+              <p id="skarfil-matt" role="status" className="mt-2 text-sm text-gray-700 dark:text-gray-200 hc:text-white">
+                {!breddOk
+                  ? ct.widthError.replace('{min}', String(MM.min)).replace('{max}', String(MM.max))
+                  : bit && `${mått(bit)}. ${ct.pieces}: ${antalBitar(linjer)}`}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="skarfil-gravyr" className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
+                {ct.engraving}
+              </label>
+              <input
+                id="skarfil-gravyr"
+                type="range"
+                min={1}
+                max={255}
+                value={tröskel}
+                onChange={(e) => setTröskel(Number(e.target.value))}
+                className="w-full accent-blue-600"
+              />
+              <div className="flex justify-between text-sm text-gray-700 dark:text-gray-200 hc:text-white">
+                <span>{ct.less}</span>
+                <span>{ct.more}</span>
+              </div>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={exportSvg}
+            disabled={!bit || !breddOk}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 text-base font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-40"
+          >
+            <Download className="h-5 w-5" aria-hidden="true" />
+            {ct.exportSvg}
+          </button>
+
+          <p id="skarfil-tangenter" className="text-sm text-gray-700 dark:text-gray-200 hc:text-white">
+            {ct.keyboard}
+          </p>
         </>
       )}
     </div>

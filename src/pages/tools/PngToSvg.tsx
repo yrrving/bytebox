@@ -4,6 +4,10 @@ import { Download } from 'lucide-react'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
+import { loadImageFromFile } from '../../utils/image'
+import { filfelText } from '../../utils/filstorlek'
+import { useLanguage } from '../../context/LanguageContext'
 import { useObjectUrls } from '../../hooks/useObjectUrls'
 
 function formatSize(bytes: number): string {
@@ -93,6 +97,8 @@ function generateSvg(
 }
 
 export default function PngToSvg() {
+  const { t } = useLanguage()
+  const ps = t.pngToSvg
   const { createUrl } = useObjectUrls()
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -104,12 +110,13 @@ export default function PngToSvg() {
   const [colors, setColors] = useState(4)
   const [processing, setProcessing] = useState(false)
   const [scale, setScale] = useState(1)
+  const [imageError, setImageError] = useState('')
 
-  const loadImage = (file: File) => {
-    const url = createUrl(file)
-    const img = new Image()
-    img.onload = () => {
-      setOriginal({ url, size: file.size, width: img.width, height: img.height, name: file.name })
+  const loadImage = async (file: File) => {
+    setImageError('')
+    try {
+      const img = await loadImageFromFile(file)
+      setOriginal({ url: createUrl(file), size: file.size, width: img.width, height: img.height, name: file.name })
       setSvgOutput('')
       setSvgPreviewUrl('')
 
@@ -117,8 +124,9 @@ export default function PngToSvg() {
       const maxDim = 256
       const s = Math.min(1, maxDim / Math.max(img.width, img.height))
       setScale(s)
+    } catch (fel) {
+      setImageError(filfelText(fel, t.common))
     }
-    img.src = url
   }
 
   const convert = useCallback(() => {
@@ -161,33 +169,37 @@ export default function PngToSvg() {
 
       <Workbench kind="image" accept="image/*" formats="PNG, JPG, WebP" onFiles={([file]) => loadImage(file)} />
 
+      <ErrorNotice message={imageError} />
+
       {original && (
         <>
           {/* Settings */}
           <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-4 space-y-4">
             {/* Mode */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Läge</label>
-              <div className="flex gap-2">
+              <p id="lage" className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">{ps.mode}</p>
+              <div role="group" aria-labelledby="lage" className="flex gap-2">
                 <button
                   onClick={() => setMode('bw')}
+                  aria-pressed={mode === 'bw'}
                   className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     mode === 'bw'
                       ? 'bg-blue-600 text-white'
                       : 'bg-gray-100 dark:bg-gray-700 hc:bg-gray-900 text-gray-600 dark:text-gray-300 hc:text-white hover:bg-gray-200 dark:hover:bg-gray-600'
                   }`}
                 >
-                  Svartvitt
+                  {ps.blackWhite}
                 </button>
                 <button
                   onClick={() => setMode('color')}
+                  aria-pressed={mode === 'color'}
                   className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     mode === 'color'
                       ? 'bg-blue-600 text-white'
                       : 'bg-gray-100 dark:bg-gray-700 hc:bg-gray-900 text-gray-600 dark:text-gray-300 hc:text-white hover:bg-gray-200 dark:hover:bg-gray-600'
                   }`}
                 >
-                  Färg
+                  {ps.color}
                 </button>
               </div>
             </div>
@@ -196,11 +208,12 @@ export default function PngToSvg() {
             {mode === 'bw' && (
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-medium text-gray-900 dark:text-white">
-                    Tröskel: {threshold}
+                  <label htmlFor="troskel" className="text-sm font-medium text-gray-900 dark:text-white">
+                    {ps.threshold}: {threshold}
                   </label>
                 </div>
                 <input
+                  id="troskel"
                   type="range"
                   min={1}
                   max={255}
@@ -209,8 +222,8 @@ export default function PngToSvg() {
                   className="w-full accent-blue-600"
                 />
                 <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300">
-                  <span>Mer svart</span>
-                  <span>Mer vitt</span>
+                  <span>{ps.moreWhite}</span>
+                  <span>{ps.moreBlack}</span>
                 </div>
               </div>
             )}
@@ -219,11 +232,12 @@ export default function PngToSvg() {
             {mode === 'color' && (
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-medium text-gray-900 dark:text-white">
-                    Antal färger: {colors}
+                  <label htmlFor="farger" className="text-sm font-medium text-gray-900 dark:text-white">
+                    {ps.colorCount}: {colors}
                   </label>
                 </div>
                 <input
+                  id="farger"
                   type="range"
                   min={2}
                   max={16}
@@ -237,11 +251,12 @@ export default function PngToSvg() {
             {/* Scale */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-medium text-gray-900 dark:text-white">
-                  Upplösning: {Math.round(original.width * scale)} x {Math.round(original.height * scale)} px
+                <label htmlFor="upplosning" className="text-sm font-medium text-gray-900 dark:text-white">
+                  {ps.resolution}: {Math.round(original.width * scale)} x {Math.round(original.height * scale)} px
                 </label>
               </div>
               <input
+                id="upplosning"
                 type="range"
                 min={0.05}
                 max={1}
@@ -251,8 +266,8 @@ export default function PngToSvg() {
                 className="w-full accent-blue-600"
               />
               <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300">
-                <span>Mindre fil</span>
-                <span>Mer detalj</span>
+                <span>{ps.smallerFile}</span>
+                <span>{ps.moreDetail}</span>
               </div>
             </div>
 
@@ -261,16 +276,16 @@ export default function PngToSvg() {
               disabled={processing}
               className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
             >
-              {processing ? 'Konverterar...' : 'Konvertera till SVG'}
+              {processing ? ps.converting : ps.convert}
             </button>
           </div>
 
           {/* Comparison */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-4">
-              <label className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Original (PNG)</label>
+              <p className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">{t.common.original}</p>
               <div className="flex items-center justify-center rounded-lg bg-[repeating-conic-gradient(#e5e7eb_0%_25%,#fff_0%_50%)] dark:bg-[repeating-conic-gradient(#374151_0%_25%,#1f2937_0%_50%)] bg-[length:16px_16px] min-h-[120px]">
-                <img src={original.url} alt="Original" className="max-w-full max-h-64" />
+                <img src={original.url} alt={t.common.original} className="max-w-full max-h-64" />
               </div>
               <div className="mt-2 text-xs text-gray-600 dark:text-gray-300 space-y-0.5">
                 <p>{original.width} x {original.height} px</p>
@@ -281,7 +296,7 @@ export default function PngToSvg() {
             {svgPreviewUrl && (
               <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-4">
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="text-sm font-medium text-gray-900 dark:text-white">SVG</label>
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">SVG</p>
                   <span className="text-xs font-bold text-green-500">
                     {formatSize(new Blob([svgOutput]).size)}
                   </span>
@@ -294,7 +309,7 @@ export default function PngToSvg() {
                   className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hc:bg-gray-900 hc:border hc:border-white px-3 py-2 text-sm text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:bg-gray-200 dark:hover:bg-gray-600"
                 >
                   <Download className="h-4 w-4" />
-                  Ladda ner SVG
+                  {ps.download}
                 </button>
               </div>
             )}

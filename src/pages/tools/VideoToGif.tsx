@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
 import { GRANSER, kontrolleraStorlek, filfelText } from '../../utils/filstorlek'
 
 const MAX_FRAMES = 200
@@ -30,6 +31,8 @@ function seekTo(video: HTMLVideoElement, time: number): Promise<void> {
 
 export default function VideoToGif() {
   const { t } = useLanguage()
+  const vg = t.videoToGif
+  const tooManyText = vg.tooMany.replace('{max}', String(MAX_FRAMES))
 
   const [videoUrl, setVideoUrl] = useState('')
   const [duration, setDuration] = useState(0)
@@ -60,7 +63,7 @@ export default function VideoToGif() {
   const loadFile = (file: File | undefined) => {
     if (!file) return
     if (!file.type.startsWith('video/')) {
-      setError('Välj en videofil.')
+      setError(vg.errorType)
       return
     }
     // Varje bildruta avkodas i minnet. En tillräckligt stor film tar slut på
@@ -99,7 +102,7 @@ export default function VideoToGif() {
     const video = videoRef.current
     if (!video || end <= start) return
     if (tooManyFrames) {
-      setError(`För många bildrutor (${frameCount}). Minska längden eller bildrutor/sekund (max ${MAX_FRAMES}).`)
+      setError(`${vg.frames}: ${frameCount}, ${tooManyText}`)
       return
     }
     setError('')
@@ -144,7 +147,7 @@ export default function VideoToGif() {
       releaseGifs()
       setResult({ url: createGifUrl(blob), size: blob.size, blob })
     } catch {
-      setError('Något gick fel vid konverteringen. Videon kanske har ett format som webbläsaren inte kan läsa.')
+      setError(vg.errorFailed)
     } finally {
       setWorking(false)
     }
@@ -164,7 +167,7 @@ export default function VideoToGif() {
       {/* Privacy note */}
       <div className="flex items-start gap-2 rounded-lg border border-green-200 dark:border-green-900 hc:border-white bg-green-50 dark:bg-green-950/30 hc:bg-black p-3 text-sm text-green-800 dark:text-green-300 hc:text-white">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>Allt sker lokalt i din webbläsare. Videon laddas aldrig upp någonstans.</span>
+        <span>{t.common.filePrivacy}</span>
       </div>
 
       <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-700 hc:bg-black p-4 space-y-4">
@@ -187,41 +190,41 @@ export default function VideoToGif() {
             {/* Trim */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
-                  Start: {start.toFixed(1)} s
+                <label htmlFor="gif-start" className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
+                  {t.common.start}: {start.toFixed(1)} s
                 </label>
                 <input
-                  type="range" min={0} max={duration} step={0.1} value={start}
+                  id="gif-start" type="range" min={0} max={duration} step={0.1} value={start}
                   onChange={(e) => setStart(Math.min(Number(e.target.value), end - 0.1))}
                   className="w-full"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
-                  Slut: {end.toFixed(1)} s
+                <label htmlFor="gif-slut" className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
+                  {t.common.end}: {end.toFixed(1)} s
                 </label>
                 <input
-                  type="range" min={0} max={duration} step={0.1} value={end}
+                  id="gif-slut" type="range" min={0} max={duration} step={0.1} value={end}
                   onChange={(e) => setEnd(Math.max(Number(e.target.value), start + 0.1))}
                   className="w-full"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
-                  Bildrutor/sekund: {fps}
+                <label htmlFor="gif-fps" className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
+                  {vg.fps}: {fps}
                 </label>
                 <input
-                  type="range" min={2} max={24} step={1} value={fps}
+                  id="gif-fps" type="range" min={2} max={24} step={1} value={fps}
                   onChange={(e) => setFps(Number(e.target.value))}
                   className="w-full"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
-                  Bredd: {width} px
+                <label htmlFor="gif-bredd" className="mb-1 block text-xs text-gray-600 dark:text-gray-300">
+                  {vg.width}: {width} px
                 </label>
                 <input
-                  type="range" min={120} max={Math.max(nativeWidth, 120)} step={20} value={width}
+                  id="gif-bredd" type="range" min={120} max={Math.max(nativeWidth, 120)} step={20} value={width}
                   onChange={(e) => setWidth(Number(e.target.value))}
                   className="w-full"
                 />
@@ -229,8 +232,7 @@ export default function VideoToGif() {
             </div>
 
             <p className={`text-xs ${tooManyFrames ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-300'}`}>
-              {frameCount} bildrutor · {width}×{outHeight} px
-              {tooManyFrames && `, för många (max ${MAX_FRAMES})`}
+              {vg.frames}: {frameCount}{tooManyFrames && ` (${tooManyText})`}, {width}×{outHeight} px
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -240,21 +242,19 @@ export default function VideoToGif() {
                 className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 py-2.5 font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
               >
                 {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <Film className="h-4 w-4" />}
-                {working ? `Skapar GIF… ${progress}%` : 'Skapa GIF'}
+                {working ? `${vg.creating} ${progress}%` : vg.create}
               </button>
               <button
                 onClick={() => { setVideoUrl(''); clearResult(); setError('') }}
                 className="rounded-lg border border-gray-300 dark:border-gray-600 hc:border-white bg-white dark:bg-gray-800 hc:bg-black px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hc:text-white transition-colors hover:border-gray-400"
               >
-                Byt video
+                {vg.changeVideo}
               </button>
             </div>
           </>
         )}
 
-        {error && (
-          <p className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{error}</p>
-        )}
+        <ErrorNotice message={error} />
 
         {result && (
           <div className="space-y-3">
@@ -264,7 +264,7 @@ export default function VideoToGif() {
               className="w-full flex items-center justify-center gap-2 rounded-lg bg-green-600 hc:bg-white hc:text-black px-4 py-2.5 font-medium text-white transition-colors hover:bg-green-700"
             >
               <Download className="h-4 w-4" />
-              Ladda ner GIF ({formatBytes(result.size)})
+              {vg.download} ({formatBytes(result.size)})
             </button>
           </div>
         )}

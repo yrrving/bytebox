@@ -11,6 +11,7 @@ const TRAINCELLS_URL = `${import.meta.env.BASE_URL}traincells/index.html`
 
 export default function Traincells() {
   const { t } = useLanguage()
+  const app = t.embeddedApp
   const translation = t.tools['traincells']
   const wrapperRef = useRef<HTMLDivElement>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -39,15 +40,15 @@ export default function Traincells() {
             className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:text-gray-900 dark:hover:text-white"
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            {isFullscreen ? 'Avsluta helskärm' : 'Helskärm'}
+            {isFullscreen ? app.exitFullscreen : app.fullscreen}
           </button>
           <a
             href={TRAINCELLS_URL}
-            title="Lämnar ByteBox helt och visar bara TrainCells på sin egen adress. Bra att peka en iPad i skärmlåst kioskläge mot."
+            title={app.focusModeHint}
             className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-300 hc:text-white transition-colors hover:text-blue-700 dark:hover:text-blue-300"
           >
             <Expand className="h-4 w-4" />
-            Fokusläge (för iPad/kiosk)
+            {app.focusMode}
           </a>
           <a
             href={TRAINCELLS_URL}
@@ -56,7 +57,7 @@ export default function Traincells() {
             className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:text-gray-900 dark:hover:text-white"
           >
             <ExternalLink className="h-4 w-4" />
-            Öppna i ny flik
+            {app.openNewTab}
           </a>
         </div>
       </div>
@@ -75,7 +76,7 @@ export default function Traincells() {
             className="absolute right-4 top-4 z-10 inline-flex items-center gap-2 rounded-lg bg-gray-900/80 px-3 py-1.5 text-sm text-white backdrop-blur transition-colors hover:bg-gray-900"
           >
             <Minimize2 className="h-4 w-4" />
-            Avsluta helskärm
+            {app.exitFullscreen}
           </button>
         )}
         <iframe

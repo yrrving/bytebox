@@ -4,6 +4,9 @@ import { useLanguage } from '../../context/LanguageContext'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
+import { loadImageFromFile } from '../../utils/image'
+import { filfelText } from '../../utils/filstorlek'
 import { useObjectUrls } from '../../hooks/useObjectUrls'
 
 function formatSize(bytes: number): string {
@@ -22,16 +25,18 @@ export default function ImageCompressor() {
   const [quality, setQuality] = useState(0.7)
   const [maxWidth, setMaxWidth] = useState(0)
   const [processing, setProcessing] = useState(false)
+  const [imageError, setImageError] = useState('')
 
-  const loadImage = (file: File) => {
-    const url = createUrl(file)
-    const img = new Image()
-    img.onload = () => {
-      setOriginal({ url, size: file.size, width: img.width, height: img.height, name: file.name })
+  const loadImage = async (file: File) => {
+    setImageError('')
+    try {
+      const img = await loadImageFromFile(file)
+      setOriginal({ url: createUrl(file), size: file.size, width: img.width, height: img.height, name: file.name })
       setCompressed(null)
       setMaxWidth(0)
+    } catch (fel) {
+      setImageError(filfelText(fel, t.common))
     }
-    img.src = url
   }
 
   const compress = async () => {
@@ -89,6 +94,8 @@ export default function ImageCompressor() {
 
       <Workbench kind="image" accept="image/*" formats="PNG, JPG, WebP" onFiles={([file]) => loadImage(file)} />
 
+      <ErrorNotice message={imageError} />
+
       {original && (
         <>
           {/* Settings */}
@@ -142,7 +149,7 @@ export default function ImageCompressor() {
               <label className="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                 {ic?.original ?? 'Original'}
               </label>
-              <img src={original.url} alt="Original" className="w-full rounded-lg" />
+              <img src={original.url} alt={ic?.original ?? 'Original'} className="w-full rounded-lg" />
               <div className="mt-2 text-xs text-gray-600 dark:text-gray-300 space-y-0.5">
                 <p>{original.width} x {original.height}px</p>
                 <p>{formatSize(original.size)}</p>
@@ -159,7 +166,7 @@ export default function ImageCompressor() {
                     {savings > 0 ? `-${savings}%` : `+${Math.abs(savings)}%`}
                   </span>
                 </div>
-                <img src={compressed.url} alt="Compressed" className="w-full rounded-lg" />
+                <img src={compressed.url} alt={ic?.compressed ?? 'Komprimerad'} className="w-full rounded-lg" />
                 <div className="mt-2 text-xs text-gray-600 dark:text-gray-300 space-y-0.5">
                   <p>{compressed.width} x {compressed.height}px</p>
                   <p>{formatSize(compressed.size)}</p>

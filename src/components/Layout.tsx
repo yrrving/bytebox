@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Monitor } from 'lucide-react'
 import GithubIcon from './GithubIcon'
 import Header from './Header'
@@ -36,7 +36,11 @@ function DeviceGate() {
   )
 }
 
+const footerLink =
+  'flex min-h-11 items-center gap-1.5 text-gray-600 no-underline hover:text-gray-900 hover:underline dark:text-gray-300 dark:hover:text-white hc:text-white'
+
 export default function Layout() {
+  const { t } = useLanguage()
   return (
     <div className="wall flex min-h-screen flex-col">
       <div className="print:hidden">
@@ -46,14 +50,15 @@ export default function Layout() {
         <DeviceGate />
       </main>
       <footer className="print:hidden hc:border-t hc:border-white">
-        <div className="mx-auto max-w-6xl px-4 py-4 flex items-center justify-between text-sm text-gray-600 dark:text-gray-300 hc:text-white">
-          <span>ByteBox v{__APP_VERSION__}. By yrrving</span>
-          <a
-            href="https://github.com/yrrving/bytebox"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-6 items-center gap-1.5 py-0.5 text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:text-gray-900 dark:hover:text-white no-underline"
-          >
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 py-6 text-sm text-gray-600 dark:text-gray-300 hc:text-white">
+          <span className="w-full sm:mr-auto sm:w-auto">ByteBox v{__APP_VERSION__}. By yrrving</span>
+          <Link to="/under-huven" className={footerLink}>
+            {t.underTheHood?.heading ?? 'Under huven'}
+          </Link>
+          <Link to="/journal" className={footerLink}>
+            {t.journal.heading}
+          </Link>
+          <a href="https://github.com/yrrving/bytebox" target="_blank" rel="noopener noreferrer" className={footerLink}>
             <GithubIcon className="h-4 w-4" />
             GitHub
           </a>

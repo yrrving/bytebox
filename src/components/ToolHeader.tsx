@@ -11,16 +11,16 @@ export default function ToolHeader({ id, showHint = true }: { id: string; showHi
   const translation = t.tools[id]
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
+    <div className="flex items-start gap-4 sm:gap-6">
       <HangingTool
         id={id}
-        className="peg-lifted h-24 w-24 text-gray-900 sm:h-32 sm:w-32 dark:text-white hc:text-white"
+        className="peg-lifted h-14 w-14 text-gray-900 sm:h-20 sm:w-20 dark:text-white hc:text-white"
       />
       <div className="min-w-0">
-        <h1 className="text-4xl font-bold leading-[0.95] tracking-[-0.03em] text-gray-900 sm:text-6xl dark:text-white">
+        <h1 className="text-3xl font-bold leading-none tracking-[-0.025em] text-gray-900 sm:text-5xl dark:text-white">
           {translation?.name}
         </h1>
-        <p className="mt-3 max-w-[46ch] text-lg leading-snug text-gray-800 sm:text-xl dark:text-gray-100 hc:text-white">
+        <p className="mt-2 max-w-[52ch] text-lg leading-snug text-gray-700 dark:text-gray-200 hc:text-white">
           {translation?.description}
         </p>
         {showHint && translation?.hint && (

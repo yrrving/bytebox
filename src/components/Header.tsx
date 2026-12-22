@@ -37,7 +37,7 @@ export default function Header() {
     <Link
       to="/under-huven"
       onClick={() => setMenuOpen(false)}
-      className="flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 hc:border-white bg-white dark:bg-gray-800 hc:bg-black px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hc:text-white no-underline transition-colors hover:border-gray-400 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+      className="flex items-center gap-1.5 min-h-11 px-3 text-base text-gray-600 dark:text-gray-300 hc:text-white no-underline hover:text-gray-900 dark:hover:text-gray-100"
     >
       <Cpu className="h-4 w-4" />
       {t.underTheHood?.heading ?? 'Under huven'}
@@ -48,7 +48,7 @@ export default function Header() {
     <Link
       to="/journal"
       onClick={() => setMenuOpen(false)}
-      className="flex items-center gap-1.5 rounded-lg border border-gray-300 dark:border-gray-700 hc:border-white bg-white dark:bg-gray-800 hc:bg-black px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hc:text-white no-underline transition-colors hover:border-gray-400 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+      className="flex items-center gap-1.5 min-h-11 px-3 text-base text-gray-600 dark:text-gray-300 hc:text-white no-underline hover:text-gray-900 dark:hover:text-gray-100"
     >
       <BookOpen className="h-4 w-4" />
       {t.journal.heading}
@@ -61,8 +61,8 @@ export default function Header() {
       <select
         value={language}
         onChange={(e) => setLanguage(e.target.value as Language)}
-        aria-label="Language"
-        className="w-full appearance-none rounded-lg border border-gray-300 dark:border-gray-700 hc:border-white bg-white dark:bg-gray-800 hc:bg-black py-1.5 pl-8 pr-8 text-sm text-gray-900 dark:text-gray-100 hc:text-white outline-none transition-colors hover:border-gray-400 dark:hover:border-gray-600"
+        aria-label={t.common.language}
+        className="w-full appearance-none cursor-pointer min-h-11 rounded-lg bg-[var(--board)] pl-9 pr-3 md:[field-sizing:content] md:pr-0 text-base text-gray-900 dark:text-gray-100 hc:text-white outline-none hover:underline underline-offset-4"
       >
         {languageOptions.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -79,8 +79,8 @@ export default function Header() {
       <select
         value={theme}
         onChange={(e) => setTheme(e.target.value as Theme)}
-        aria-label="Theme"
-        className="w-full appearance-none rounded-lg border border-gray-300 dark:border-gray-700 hc:border-white bg-white dark:bg-gray-800 hc:bg-black py-1.5 pl-8 pr-8 text-sm text-gray-900 dark:text-gray-100 hc:text-white outline-none transition-colors hover:border-gray-400 dark:hover:border-gray-600"
+        aria-label={t.common.theme}
+        className="w-full appearance-none cursor-pointer min-h-11 rounded-lg bg-[var(--board)] pl-9 pr-3 md:[field-sizing:content] md:pr-0 text-base text-gray-900 dark:text-gray-100 hc:text-white outline-none hover:underline underline-offset-4"
       >
         {themeOptions.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -106,8 +106,6 @@ export default function Header() {
         {/* Desktop controls */}
         <div className="hidden md:flex items-center gap-3">
           <InstallButton />
-          {hoodLink}
-          {journalLink}
           {languageSelect}
           {themeSelect}
         </div>
@@ -117,7 +115,7 @@ export default function Header() {
           onClick={() => setMenuOpen((o) => !o)}
           aria-label={t.menu ?? 'Menu'}
           aria-expanded={menuOpen}
-          className="md:hidden flex items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 hc:border-white bg-white dark:bg-gray-800 hc:bg-black p-2 text-gray-700 dark:text-gray-200 hc:text-white transition-colors hover:border-gray-400 dark:hover:border-gray-600"
+          className="md:hidden flex h-11 w-11 items-center justify-center rounded-lg text-gray-700 dark:text-gray-200 hc:text-white transition-colors hover:border-gray-400 dark:hover:border-gray-600"
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>

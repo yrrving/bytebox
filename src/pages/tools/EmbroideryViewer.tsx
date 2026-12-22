@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
 import { parseEmbroidery, type EmbroideryData } from '../../utils/embroidery'
 
 
@@ -89,7 +90,7 @@ export default function EmbroideryViewer() {
       const result = parseEmbroidery(buffer, file.name)
 
       if (!result) {
-        setError('Kunde inte läsa filen. Kontrollera att det är en giltig PES-, DST- eller JEF-fil.')
+        setError(ev.errorFile)
         setData(null)
         return
       }
@@ -97,7 +98,7 @@ export default function EmbroideryViewer() {
       setData(result)
       setZoom(1)
     } catch {
-      setError('Fel vid inläsning av filen.')
+      setError(ev.errorFile)
       setData(null)
     }
   }
@@ -118,18 +119,14 @@ export default function EmbroideryViewer() {
       {/* Vilken maskin som använder vilket format. Översättningen håller de tre
           formaten i en rad med · emellan; här blir de en lista, en per rad. */}
       <ul className="space-y-1 text-base text-gray-800 dark:text-gray-100 hc:text-white">
-        {(ev?.formats ?? 'PES (Brother, Babylock, Bernina) · DST (Tajima och de flesta industrimaskiner) · JEF (Janome, Elna)')
+        {ev.formats
           .split(' · ')
           .map((line) => (
             <li key={line}>{line}</li>
           ))}
       </ul>
 
-      {error && (
-        <div className="rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-400">
-          {error}
-        </div>
-      )}
+      <ErrorNotice message={error} />
 
       {data && (
         <>
@@ -139,6 +136,7 @@ export default function EmbroideryViewer() {
             <div className="flex gap-2">
               <button
                 onClick={() => setZoom((z) => Math.max(0.25, z - 0.25))}
+                aria-label={ev.zoomOut}
                 className="rounded-lg border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-2 text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <ZoomOut className="h-4 w-4" />
@@ -148,12 +146,14 @@ export default function EmbroideryViewer() {
               </span>
               <button
                 onClick={() => setZoom((z) => Math.min(4, z + 0.25))}
+                aria-label={ev.zoomIn}
                 className="rounded-lg border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-2 text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <ZoomIn className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setZoom(1)}
+                aria-label={ev.zoomReset}
                 className="rounded-lg border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-2 text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 <RotateCcw className="h-4 w-4" />
@@ -174,21 +174,21 @@ export default function EmbroideryViewer() {
           {/* Metadata */}
           <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3">
-              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">Stygn</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">{ev.stitches}</span>
               <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">{data.stitchCount.toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700 hc:border-gray-600">
-              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">Dimensioner</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">{ev.dimensions}</span>
               <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">
                 {(data.width / 10).toFixed(1)} x {(data.height / 10).toFixed(1)} mm
               </span>
             </div>
             <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700 hc:border-gray-600">
-              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">Färgbyten</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">{ev.colorChanges}</span>
               <span className="text-sm font-medium font-mono text-gray-900 dark:text-white">{data.colorChanges}</span>
             </div>
             <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 hc:border-gray-600">
-              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200 block mb-2">Trådfärger</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200 block mb-2">{ev.threadColors}</span>
               <div className="flex flex-wrap gap-2">
                 {data.colors.map((color, i) => (
                   <div key={i} className="flex items-center gap-1.5">

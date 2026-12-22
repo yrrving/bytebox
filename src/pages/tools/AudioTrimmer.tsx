@@ -4,6 +4,8 @@ import { Download, ShieldCheck, Play, Square, Scissors, Loader2 } from 'lucide-r
 import BackLink from '../../components/BackLink'
 import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
+import ErrorNotice from '../../components/ErrorNotice'
+import { useLanguage } from '../../context/LanguageContext'
 
 function formatTime(sec: number): string {
   if (!isFinite(sec) || sec < 0) sec = 0
@@ -65,6 +67,8 @@ function encodeWav(buffer: AudioBuffer, startSample: number, endSample: number):
 }
 
 export default function AudioTrimmer() {
+  const { t } = useLanguage()
+  const at = t.audioTrimmer
 
   const [fileName, setFileName] = useState('')
   const [buffer, setBuffer] = useState<AudioBuffer | null>(null)
@@ -117,7 +121,7 @@ export default function AudioTrimmer() {
       setEnd(decoded.duration)
       setFileName(file.name)
     } catch {
-      setError('Kunde inte avkoda ljudfilen. Kontrollera att det är ett giltigt ljudformat (mp3, wav, m4a, ogg).')
+      setError(at.errorDecode)
       setFileName('')
     } finally {
       setLoading(false)
@@ -252,8 +256,8 @@ export default function AudioTrimmer() {
     const startSample = Math.floor(start * buffer.sampleRate)
     const endSample = Math.floor(end * buffer.sampleRate)
     const blob = encodeWav(buffer, startSample, endSample)
-    const base = fileName.replace(/\.[^/.]+$/, '') || 'ljud'
-    downloadBlob(blob, `${base}-klippt.wav`)
+    const base = fileName.replace(/\.[^/.]+$/, '') || at.defaultName
+    downloadBlob(blob, `${base}-${at.fileSuffix}.wav`)
   }
 
   const selectedDuration = Math.max(0, end - start)
@@ -267,7 +271,7 @@ export default function AudioTrimmer() {
       {/* Privacy note */}
       <div className="flex items-start gap-2 rounded-lg border border-green-200 dark:border-green-900 hc:border-white bg-green-50 dark:bg-green-950/30 hc:bg-black p-3 text-sm text-green-800 dark:text-green-300 hc:text-white">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>Allt sker lokalt i din webbläsare. Ljudfilen laddas aldrig upp någonstans.</span>
+        <span>{t.common.filePrivacy}</span>
       </div>
 
       <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-700 hc:bg-black p-4 space-y-4">
@@ -285,15 +289,13 @@ export default function AudioTrimmer() {
             loading && (
               <>
                 <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-300 hc:text-white" aria-hidden="true" />
-                <p>Avkodar ljud…</p>
+                <p>{at.decoding}</p>
               </>
             )
           }
         />
 
-        {error && (
-          <p className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{error}</p>
-        )}
+        <ErrorNotice message={error} />
 
         {buffer && (
           <>
@@ -312,11 +314,12 @@ export default function AudioTrimmer() {
             {/* Sliders */}
             <div className="space-y-3">
               <div>
-                <label className="mb-1 flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
-                  <span>Start</span>
+                <label htmlFor="ljud-start" className="mb-1 flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
+                  <span>{t.common.start}</span>
                   <span className="font-mono">{formatTime(start)}</span>
                 </label>
                 <input
+                  id="ljud-start"
                   type="range"
                   min={0}
                   max={duration}
@@ -327,11 +330,12 @@ export default function AudioTrimmer() {
                 />
               </div>
               <div>
-                <label className="mb-1 flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
-                  <span>Slut</span>
+                <label htmlFor="ljud-slut" className="mb-1 flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
+                  <span>{t.common.end}</span>
                   <span className="font-mono">{formatTime(end)}</span>
                 </label>
                 <input
+                  id="ljud-slut"
                   type="range"
                   min={0}
                   max={duration}
@@ -347,7 +351,7 @@ export default function AudioTrimmer() {
             <div className="flex items-center gap-3 rounded-lg border border-blue-200 dark:border-blue-900 hc:border-white bg-blue-50 dark:bg-blue-950/30 hc:bg-black p-3 text-sm text-blue-900 dark:text-blue-200 hc:text-white">
               <Scissors className="h-4 w-4 shrink-0" />
               <span>
-                Vald längd: <strong>{formatTime(selectedDuration)}</strong> (av {formatTime(duration)})
+                {at.selected}: <strong>{formatTime(selectedDuration)}</strong> / {formatTime(duration)}
               </span>
             </div>
 
@@ -358,7 +362,7 @@ export default function AudioTrimmer() {
                 className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 dark:border-gray-600 hc:border-white bg-white dark:bg-gray-800 hc:bg-gray-900 px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100 hc:text-white transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 {playing ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                {playing ? 'Stoppa' : 'Spela markering'}
+                {playing ? at.stop : at.play}
               </button>
               <button
                 onClick={download}
@@ -366,7 +370,7 @@ export default function AudioTrimmer() {
                 className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 py-2.5 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="h-4 w-4" />
-                Klipp &amp; ladda ner (WAV)
+                {at.download}
               </button>
             </div>
           </>

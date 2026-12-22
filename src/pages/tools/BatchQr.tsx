@@ -1,6 +1,8 @@
 import { useState, useRef, useCallback } from 'react'
 import { Download, Loader2, Upload, QrCode as QrCodeIcon } from 'lucide-react'
 import QRCode from 'qrcode'
+import ErrorNotice from '../../components/ErrorNotice'
+import { useLanguage } from '../../context/LanguageContext'
 import { parseLines, safeFileName, MAX_BATCH } from '../../utils/qr'
 
 interface QrItem {
@@ -18,6 +20,8 @@ interface BatchQrViewProps {
 
 /** Fliken "Flera koder" i QR-verktyget. Delar storlek och färger med enkelläget. */
 export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps) {
+  const { t } = useLanguage()
+  const bq = t.batchQr
   const [input, setInput] = useState('')
   const [showLabels, setShowLabels] = useState(true)
   const [items, setItems] = useState<QrItem[]>([])
@@ -28,12 +32,12 @@ export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps
   const generate = useCallback(async () => {
     const rows = parseLines(input)
     if (rows.length === 0) {
-      setError('Klistra in minst en rad text – en rad per QR-kod.')
+      setError(bq.errorEmpty)
       setItems([])
       return
     }
     if (rows.length > MAX_BATCH) {
-      setError(`Max ${MAX_BATCH} QR-koder åt gången. Korta ner listan.`)
+      setError(bq.errorTooMany.replace('{max}', String(MAX_BATCH)))
       return
     }
     setError('')
@@ -50,11 +54,11 @@ export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps
       }
       setItems(generated)
     } catch {
-      setError('Något gick fel när QR-koderna skulle skapas. Kontrollera att texten är giltig.')
+      setError(bq.errorFailed)
     } finally {
       setGenerating(false)
     }
-  }, [input, size, fgColor, bgColor])
+  }, [input, size, fgColor, bgColor, bq])
 
   const handleFile = (file: File) => {
     const reader = new FileReader()
@@ -62,7 +66,7 @@ export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps
       setInput(typeof reader.result === 'string' ? reader.result : '')
       setError('')
     }
-    reader.onerror = () => setError('Kunde inte läsa filen.')
+    reader.onerror = () => setError(t.common.fileReadError)
     reader.readAsText(file)
   }
 
@@ -86,15 +90,15 @@ export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps
     <div className="space-y-6">
       <div className="rounded-xl border border-gray-200 dark:border-gray-700 hc:border-white bg-gray-50 dark:bg-gray-800 hc:bg-black p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <label className="block text-sm font-medium text-gray-900 dark:text-white">
-            Lista – en rad per QR-kod
+          <label htmlFor="qr-lista" className="block text-sm font-medium text-gray-900 dark:text-white">
+            {bq.listLabel}
           </label>
           <button
             onClick={() => fileRef.current?.click()}
             className="inline-flex items-center gap-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 hc:bg-gray-900 hc:border hc:border-white px-3 py-1.5 text-xs text-gray-600 dark:text-gray-300 hc:text-white transition-colors hover:bg-gray-200 dark:hover:bg-gray-600"
           >
             <Upload className="h-3.5 w-3.5" />
-            Ladda upp .txt / .csv
+            {bq.upload}
           </button>
           <input
             ref={fileRef}
@@ -109,15 +113,16 @@ export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps
           />
         </div>
         <textarea
+          id="qr-lista"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={'https://exempel.se/1\nhttps://exempel.se/2, Etikett 2\nText till en tredje QR-kod'}
+          placeholder={bq.example}
           rows={7}
           spellCheck={false}
           className="w-full resize-y rounded-lg border border-gray-200 dark:border-gray-700 hc:border-white bg-white dark:bg-gray-700 hc:bg-gray-900 px-4 py-3 font-mono text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
         />
         <p className="text-xs text-gray-600 dark:text-gray-300 hc:text-gray-200">
-          Tips: skriv <code className="font-mono">innehåll, etikett</code> med kommatecken för att ge varje QR-kod en egen etikett och filnamn.
+          {bq.tip}
         </p>
       </div>
 
@@ -129,7 +134,7 @@ export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps
             onChange={(e) => setShowLabels(e.target.checked)}
             className="h-4 w-4 rounded border-gray-300 dark:border-gray-600"
           />
-          Visa etikett under varje QR-kod
+          {bq.showLabels}
         </label>
         <button
           onClick={generate}
@@ -137,28 +142,24 @@ export default function BatchQrView({ size, fgColor, bgColor }: BatchQrViewProps
           className="ml-auto inline-flex items-center gap-2 rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 py-2.5 font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-40"
         >
           {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <QrCodeIcon className="h-4 w-4" />}
-          {generating ? 'Skapar…' : 'Skapa QR-koder'}
+          {generating ? bq.generating : bq.generate}
         </button>
       </div>
 
-      {error && (
-        <p className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">
-          {error}
-        </p>
-      )}
+      <ErrorNotice message={error} />
 
       {items.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm text-gray-600 dark:text-gray-300 hc:text-gray-200">
-              {items.length} QR-koder skapade
+              {bq.created.replace('{antal}', String(items.length))}
             </span>
             <button
               onClick={downloadAll}
               className="inline-flex items-center gap-2 rounded-lg bg-blue-600 hc:bg-white hc:text-black px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700"
             >
               <Download className="h-4 w-4" />
-              Ladda ner alla
+              {bq.downloadAll}
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">

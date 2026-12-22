@@ -6,8 +6,12 @@ import ToolHeader from '../../components/ToolHeader'
 import Workbench from '../../components/Workbench'
 import ErrorNotice from '../../components/ErrorNotice'
 import { loadImageFromFile } from '../../utils/image'
+import { doldaDelar } from '../../utils/doltIBild'
 import { filfelText } from '../../utils/filstorlek'
 import { useObjectUrls } from '../../hooks/useObjectUrls'
+
+/** Bildens egna mått och färgläge i en PNG. Inget dolt. */
+const BILDENS_MÅTT = new Set(['ImageWidth', 'ImageHeight', 'BitDepth', 'ColorType', 'Compression', 'Filter', 'Interlace'])
 
 interface MetaSummary {
   gps: { lat: number; lon: number } | null
@@ -46,24 +50,24 @@ export default function MetadataCleaner() {
     setImgType(file.type)
     setImgUrl(createUrl(file))
     try {
+      // Avgör om något är dolt. exifr nedan berättar bara vad, och missar
+      // till exempel kommentarer, så dess tystnad räcker inte som "ren".
+      const dolda = doldaDelar(new Uint8Array(await file.arrayBuffer()))
       const exifr = (await import('exifr')).default
-      // ihdr är bildens mått och färgläge i en PNG, inget dolt. Utan den raden
-      // påstås varje ren PNG innehålla dold information.
-      // Ett fel här får inte sväljas: "gick inte att läsa" är inte "ren".
-      const parsed = await exifr.parse(file, { ihdr: false })
+      const parsed: Record<string, unknown> | null = await exifr
+        .parse(file, { xmp: true, iptc: true, ihdr: true })
+        .catch(() => null)
       const gps = await exifr.gps(file).catch(() => null)
-      const camera = parsed?.Make || parsed?.Model
-        ? [parsed?.Make, parsed?.Model].filter(Boolean).join(' ')
-        : null
-      const date = parsed?.DateTimeOriginal
-        ? new Date(parsed.DateTimeOriginal).toLocaleString()
-        : null
+      const camera = [parsed?.Make, parsed?.Model].filter(Boolean).join(' ') || null
+      const tagen = parsed?.DateTimeOriginal
+      const date = tagen instanceof Date || typeof tagen === 'string' ? new Date(tagen).toLocaleString() : null
+      const fält = Object.keys(parsed ?? {}).filter((namn) => !BILDENS_MÅTT.has(namn)).length
       setMeta({
         gps: gps && typeof gps.latitude === 'number' ? { lat: gps.latitude, lon: gps.longitude } : null,
         date,
         camera,
-        tagCount: parsed ? Object.keys(parsed).length : 0,
-        unread: false,
+        tagCount: dolda === 0 ? 0 : Math.max(fält, dolda ?? 0),
+        unread: dolda === null,
       })
     } catch {
       setMeta({ gps: null, date: null, camera: null, tagCount: 0, unread: true })

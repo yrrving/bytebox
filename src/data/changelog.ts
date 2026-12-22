@@ -10,6 +10,31 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.8.1',
+    date: '2026-12-22',
+    title: {
+      sv: 'Rensa dolt missar mindre',
+      en: 'Hidden data is found more reliably',
+      es: 'Los datos ocultos se detectan mejor',
+      fr: 'Les données cachées sont mieux détectées',
+      de: 'Versteckte Daten werden zuverlässiger gefunden',
+      pt: 'Os dados ocultos são encontrados com mais segurança',
+    },
+    changes: [
+      {
+        type: 'fixed',
+        text: {
+          sv: 'Rensa dolt i bilder kunde säga att en bild var ren fast den hade dold text, till exempel vem som gjort den. Nu säger verktyget bara det när hela filen är genomgången.',
+          en: 'The tool that removes hidden data could call an image clean although it held hidden text, such as who made it. Now it only says so when the whole file has been checked.',
+          es: 'La herramienta que borra datos ocultos podía decir que una imagen estaba limpia aunque tuviera texto oculto, como quién la hizo. Ahora solo lo dice cuando ha revisado todo el archivo.',
+          fr: 'L’outil qui efface les données cachées pouvait dire qu’une image était propre alors qu’elle contenait du texte caché, comme le nom de son auteur. Maintenant, il ne le dit qu’après avoir vérifié tout le fichier.',
+          de: 'Das Werkzeug für versteckte Daten konnte ein Bild sauber nennen, obwohl es versteckten Text enthielt, zum Beispiel wer es gemacht hat. Jetzt sagt es das nur, wenn die ganze Datei geprüft ist.',
+          pt: 'A ferramenta que apaga dados ocultos podia dizer que uma imagem estava limpa apesar de ter texto oculto, como quem a fez. Agora só o diz depois de verificar o ficheiro inteiro.',
+        },
+      },
+    ],
+  },
+  {
     version: '1.8.0',
     date: '2026-12-22',
     title: {

@@ -5,6 +5,12 @@ protokollet och innehåller varje version sedan den första. Journalen inne i
 ByteBox visar 1.0.0 och framåt, eftersom besökaren oftast vill veta vad som
 hänt den senaste tiden.
 
+## 1.8.1 (2026-12-22). Rensa dolt missar mindre
+
+### Fixat
+
+- **Rensa dolt i bilder kunde säga att en bild var ren fast den hade dold information.** I 1.8.0 missades text i PNG-bilder, till exempel vem som gjort bilden. XMP, IPTC och kommentarer i JPEG missades även tidigare. Nu går verktyget igenom filens alla delar och säger bara att bilden är ren när varje del är känd och ofarlig. Att rensa har hela tiden tagit bort allt, det var bara svaret innan som var fel.
+
 ## 1.8.0 (2026-12-22). Lugnare startsida och skärfiler i rätt storlek
 
 ### Ändrat

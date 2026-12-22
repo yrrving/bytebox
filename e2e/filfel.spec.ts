@@ -39,6 +39,30 @@ test('en ren PNG påstås inte ha dold information', async ({ page }) => {
   await expect(page.getByText('Ingen metadata hittades')).toBeVisible()
 })
 
+test('dold text i en PNG och en JPEG hittas', async ({ page }) => {
+  await page.goto('./metadata-tvatt', { waitUntil: 'networkidle' })
+  // tEXt "Author" direkt efter IHDR, och en kommentar direkt efter SOI.
+  const text = Buffer.concat([Buffer.from([0, 0, 0, 11]), Buffer.from('tEXtAuthor\0Anna'), Buffer.from([0x05, 0x44, 0xe6, 0x4d])])
+  const png = Buffer.concat([PNG.subarray(0, 33), text, PNG.subarray(33)])
+  const jpeg = Buffer.from(
+    await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 4
+      return canvas.toDataURL('image/jpeg').split(',')[1]
+    }),
+    'base64',
+  )
+  const kommentar = Buffer.concat([jpeg.subarray(0, 2), Buffer.from([0xff, 0xfe, 0, 6]), Buffer.from('Anna'), jpeg.subarray(2)])
+  const fil = page.locator('input[type=file]').first()
+
+  await fil.setInputFiles({ name: 'ren.jpg', mimeType: 'image/jpeg', buffer: jpeg })
+  await expect(page.getByText('redan ren')).toBeVisible()
+  for (const [name, mimeType, buffer] of [['a.png', 'image/png', png], ['a.jpg', 'image/jpeg', kommentar]] as const) {
+    await fil.setInputFiles({ name, mimeType, buffer })
+    await expect(page.getByText('innehåller dold metadata'), name).toBeVisible()
+  }
+})
+
 test('en WebP som inte går att läsa av påstås inte vara ren', async ({ page }) => {
   await page.goto('./metadata-tvatt', { waitUntil: 'networkidle' })
   // En riktig WebP, gjord av webbläsaren själv.
